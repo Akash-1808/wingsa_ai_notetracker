@@ -5,21 +5,21 @@ import type { NotesLink } from "@/lib/session/recorder";
 
 /** The result of the whole product: a link anyone can open. */
 export function NotesLinkCard({ link }: { link: NotesLink }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link.url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopyState("copied");
+      setTimeout(() => setCopyState("idle"), 2000);
     } catch {
-      /* clipboard blocked: the link is selectable text */
+      setCopyState("failed");
     }
   };
 
   return (
-    <section data-testid="notes-link-card" className="rounded-xl border-2 border-emerald-600 bg-emerald-50 p-5">
-      <h2 className="text-xl font-bold text-zinc-950">
+    <section data-testid="notes-link-card" className="rounded-xl border border-[#d6e5ad] bg-[#f3f8e9] p-6">
+      <h2 className="serif text-3xl text-zinc-950">
         {link.status === "pending" ? "Your meeting is saved" : link.status === "ready" ? "Your notes are ready" : "Your transcript is ready"}
       </h2>
       {link.stopToNotesMs !== null && (
@@ -35,15 +35,15 @@ export function NotesLinkCard({ link }: { link: NotesLink }) {
         {link.url}
       </p>
       <div className="mt-3 flex gap-3">
-        <button type="button" onClick={copy} className="rounded-md bg-zinc-900 px-4 py-2 font-semibold text-white">
-          {copied ? "Copied" : "Copy link"}
+        <button type="button" onClick={copy} className="pill-button dark">
+          {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed — select the link above" : "Copy link"}
         </button>
         <a
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
           data-testid="open-notes"
-          className="rounded-md border-2 border-zinc-900 px-4 py-2 font-semibold text-zinc-900"
+          className="pill-button"
         >
           Open notes
         </a>

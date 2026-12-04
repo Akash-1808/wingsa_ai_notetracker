@@ -20,6 +20,9 @@ npm run dev                    # http://localhost:3000
 
 Open the page, choose **Try it with a sample recording** (or **Record** and speak). The mock recognizer replays a
 scripted meeting; add `?mockFast=1` to the URL to run it 10x faster. `?debug=1` on `/record` shows the first-words lag.
+The landing page introduces the product and leads to the audio-source chooser. The recording workspace uses the same
+capture and persistence pipeline; shared notes remain server-rendered and readable without JavaScript. Meeting-app
+names on the landing page describe browser-tab usage, not official integrations.
 
 ## Environment (`.env.local`, server side only)
 

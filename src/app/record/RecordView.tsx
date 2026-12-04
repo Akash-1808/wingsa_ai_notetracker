@@ -12,6 +12,8 @@ import { NotesLinkCard } from "@/components/NotesLinkCard";
 import { RecordControls } from "@/components/RecordControls";
 import { ResumeDialog } from "@/components/ResumeDialog";
 import { LagBadge } from "@/components/LagBadge";
+import { Brand } from "@/components/Brand";
+import { formatClock } from "@/lib/notes/prompt";
 
 export function RecordView({ sources, debug }: { sources: AudioSource[] | "replay"; debug: boolean }) {
   const api = useRecordingSession();
@@ -40,15 +42,28 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
   const finished = state === "done" || (snapshot.link !== null && snapshot.retryStage !== null);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-6 text-lg text-zinc-950">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="text-base font-semibold text-zinc-700 underline">
-          ← Meeting Notes
-        </Link>
+    <main className="workspace flex flex-1 flex-col">
+      <header className="workspace-header">
+        <div className="flex flex-wrap items-center gap-6"><Brand /><span className="hidden h-6 w-px bg-[#dedfd5] sm:block" /><span className="text-sm font-semibold">Meeting recording</span></div>
         <StatusBanner state={state} connection={snapshot.connection} elapsedMs={api.elapsedMs} />
         {debug && <LagBadge lag={snapshot.lag} />}
       </header>
 
+      <div className="workspace-body">
+      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div><p className="eyebrow text-[#85887d]">Your workspace</p><h1 className="serif mt-2 text-4xl sm:text-5xl">Meeting recording</h1><p className="mt-2 text-sm text-[#777a70]">Capture the conversation. We&apos;ll keep the details.</p></div>
+        {!unsupported && (
+          <RecordControls
+            state={state}
+            highlightCount={snapshot.highlights.length}
+            needsStartClick={needsStartClick}
+            onStart={start}
+            onStop={() => void api.stop()}
+            onHighlight={() => api.highlight()}
+          />
+        )}
+      </div>
       {unsupported && (
         <div role="alert" className="rounded-lg border border-rose-400 bg-rose-50 px-4 py-3" data-testid="unsupported">
           {support.reasons.map((r) => (
@@ -64,17 +79,6 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
         retryLabel={snapshot.retryStage === "summarize" ? "Write notes again" : "Try saving again"}
       />
 
-      {!unsupported && (
-        <RecordControls
-          state={state}
-          highlightCount={snapshot.highlights.length}
-          needsStartClick={needsStartClick}
-          onStart={start}
-          onStop={() => void api.stop()}
-          onHighlight={() => api.highlight()}
-        />
-      )}
-
       {snapshot.link && <NotesLinkCard link={snapshot.link} />}
 
       {state === "recording" && needsStartClick === false && sources === "replay" && (
@@ -89,18 +93,24 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
         </p>
       )}
 
-      {(snapshot.lines.length > 0 || state === "recording") && (
-        <div className="h-[55vh] min-h-64 flex flex-col">
-          <TranscriptView lines={snapshot.lines} onRename={state === "recording" ? api.rename : undefined} />
-        </div>
-      )}
+      <div className="workspace-panel flex h-[55vh] min-h-80 flex-col overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#eeeee7] px-5 py-4"><div><h2 className="font-semibold">Live transcript</h2><p className="mt-1 text-xs text-[#8a8c82]">Select a speaker name to rename them</p></div><span className="text-xs text-[#8a8c82]">{snapshot.lines.length} lines</span></div>
+        <TranscriptView lines={snapshot.lines} onRename={state === "recording" ? api.rename : undefined} />
+      </div>
 
       {working && <p className="text-base text-zinc-700">Keep this tab open until the link appears.</p>}
       {finished && state === "done" && (
-        <Link href="/" className="font-semibold underline">
+        <Link href="/#start" className="text-link">
           Record another meeting
         </Link>
       )}
+      </div>
+      <aside className="workspace-panel workspace-sidebar" aria-label="Meeting information">
+        <section><h3>Meeting information</h3><p className="font-semibold">Meeting recording</p><p className="text-[#777a70]">{sources === "replay" ? "Sample recording" : sources.includes("tab") ? (sources.includes("mic") ? "Microphone + browser tab" : "Browser tab") : "Microphone"}</p>{state === "recording" && <p className="text-[#777a70]">Duration &nbsp; {formatClock(api.elapsedMs)}</p>}</section>
+        <section><h3>Participants</h3>{Object.values(snapshot.speakers).length ? Object.values(snapshot.speakers).map((name, i) => <p key={i}>{name}</p>) : <p className="text-[#8a8c82]">Speakers will appear here as they talk.</p>}</section>
+        <section><h3>Highlighted moments</h3>{snapshot.highlights.length ? snapshot.highlights.map((highlight) => <p key={highlight.id}><span className="text-[#769d32]">★</span> &nbsp; {formatClock(highlight.timestampMs)}{highlight.label ? ` · ${highlight.label}` : ""}</p>) : <p className="text-[#8a8c82]">Mark important moments while recording.</p>}</section>
+      </aside>
+      </div>
 
       {saved && (
         <ResumeDialog session={saved} busy={state !== "idle"} onResume={() => {

@@ -17,7 +17,7 @@ export function CopyLinkButton() {
         }
         setTimeout(() => setState("idle"), 2000);
       }}
-      className="rounded-md border-2 border-zinc-900 px-3 py-1.5 text-base font-semibold text-zinc-900 print:hidden"
+      className="rounded-full border border-[#d6d8cf] px-4 py-2 text-sm font-semibold text-zinc-900 transition-colors hover:bg-[#eff3e5] print:hidden"
     >
       {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy link"}
     </button>

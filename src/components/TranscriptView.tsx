@@ -50,7 +50,7 @@ export function TranscriptView({
         aria-live="polite"
         aria-label="Live transcript"
         data-testid="transcript"
-        className="h-full overflow-y-auto rounded-lg border border-zinc-300 bg-white p-4"
+        className="h-full overflow-y-auto px-5 py-4"
       >
         {lines.length === 0 ? (
           <p className="text-zinc-600">{emptyHint ?? "Waiting for speech…"}</p>
