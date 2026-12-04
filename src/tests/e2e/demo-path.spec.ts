@@ -43,7 +43,7 @@ test("record, rename, highlight, stop, and a stranger opens the notes", async ({
   await expect(notes.getByRole("heading", { name: "Action items" })).toBeVisible();
   await expect(notes.getByRole("heading", { name: "Highlights" })).toBeVisible();
   expect(await notes.locator("#decisions ~ ul li, section[aria-labelledby=decisions] li").count()).toBeGreaterThanOrEqual(1);
-  expect(await notes.locator("section[aria-labelledby=actions] li").count()).toBeGreaterThanOrEqual(1);
+  expect(await notes.locator("section[aria-labelledby=actions] tbody tr").count()).toBeGreaterThanOrEqual(1);
   await expect(notes.locator("#transcript ~ ol")).toContainText("Asha");
 
   // Every time link points at a transcript line that exists, and following one lands on it.

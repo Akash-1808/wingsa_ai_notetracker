@@ -298,6 +298,8 @@ Record any change to `types/shared.ts` or the WebSocket protocol, any deviation 
 | 2026-12-04 | M9 `run-stt-fake.mjs` runs the scripted server with `DIARIZE_BACKEND=fake` and takes the secret from the environment, else `src/.env.local` | `off` disables speaker ids in the scripted engine; the e2e stack and local `stt:fake` share one script |
 | 2026-12-04 | M9 e2e: three servers (app :3000 mock, app :3001 whisper, stt-server :8766) via Playwright `webServer`; the whisper spec runs in real time (~17 s) | The scripted server follows the audio clock; the mock path uses `?mockFast=1` (10x) |
 | 2026-12-04 | M9 `smoke:llm` runs under `tsx --conditions=react-server` | `server-only` throws outside Next unless that condition is set |
+| 2026-12-04 | UI refresh: the landing page includes an audio chooser, illustrative product previews and clearly labelled illustrative testimonials; meeting-app names describe browser-tab capture, not integrations | The existing product has no accounts, official integrations or live AI insights; the design must not imply otherwise |
+| 2026-12-04 | Shared-note action items now use a horizontally scrollable table on small screens | The UI brief requests a structured table; timestamp anchors and server-rendered, JavaScript-free reading remain intact |
 
 ## Issues / bugs
 
@@ -309,6 +311,7 @@ Record any change to `types/shared.ts` or the WebSocket protocol, any deviation 
 
 | Date | Milestone | What was done | Verify result |
 |---|---|---|---|
+| 2026-12-04 | UI refresh | Editorial landing, recording workspace and shared notes presentation; retained the existing recording and notes pipeline | lint, typecheck, 290 vitest tests, 10 e2e tests, build and 83 Python tests passed; ready notes tested without JavaScript at 375 px |
 | 2026-12-04 | M9 | `playwright.config.ts` (3 servers), `tests/e2e/` (helpers + 5 specs, 8 tests), `scripts/run-stt-fake.mjs`, `scripts/smoke-llm.mjs`, both READMEs | lint, typecheck, vitest 290, e2e 8/8, build OK, pytest 83; no secret in `.next/static` |
 | 2026-12-04 | M8 | `app/n/[id]/page.tsx`, `not-found.tsx`, `components/notes/CopyLinkButton.tsx`, `lib/notes/view.ts`, `lib/speaker-color.ts`, `scripts/make-backup-notes.mjs` | vitest 290 passed (5 new), lint + typecheck + build clean; curl + Browser pane checks on desktop and 375 px |
 | 2026-12-04 | M7 | `lib/session/recorder.ts`, `hooks/useRecordingSession.ts`, components (SpeakerName, TranscriptLineRow, TranscriptView, StatusBanner, ErrorBanner, LagBadge, NotesLinkCard, HighlightButton, ResumeDialog, RecordControls), `app/page.tsx`, `app/HomeChooser.tsx`, `app/record/` | vitest 285 passed (27 new), lint + typecheck clean, build OK, manual run in Browser pane with mock STT: record, rename, highlight, stop, link, resume |

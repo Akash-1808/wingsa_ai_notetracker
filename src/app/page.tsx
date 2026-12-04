@@ -1,16 +1,106 @@
 import { Suspense } from "react";
+import { ArrowDown, ArrowRight, AudioLines, Check, Headphones, Mic, Sparkles, Users } from "lucide-react";
+import { Brand } from "@/components/Brand";
 import { HomeChooser } from "./HomeChooser";
+
+function ProductMockup() {
+  return (
+    <div className="mock-stage" aria-label="Illustrative preview of a meeting transcript">
+      <div className="mock-backdrop" />
+      <div className="mock-window">
+        <div className="mock-top"><span className="mock-dots"><i /><i /><i /></span><span>MEETING NOTES &nbsp; / &nbsp; LIVE</span><span>•••</span></div>
+        <div className="mt-6 flex items-start justify-between gap-3">
+          <div><p className="eyebrow text-[#8a8c82]">Your workspace</p><h2 className="serif mt-2 text-[30px]">Northwind Sync</h2><p className="preview-small mt-2">Today &nbsp; · &nbsp; 24 min &nbsp; · &nbsp; 2 participants</p></div>
+          <span className="rounded-full bg-[#eef4da] px-3 py-1 text-[10px] font-bold text-[#55742e]"><span className="live-dot mr-1" /> Live</span>
+        </div>
+        <div className="preview-rule" />
+        <p className="preview-title">Live transcript <span className="float-right text-[#9b9e93]">•••</span></p>
+        <div className="mock-line"><span className="avatar">A</span><div><b>Asha</b> <span className="text-[#aaa]"> &nbsp; 02:14</span><p className="mt-1 text-[#666a60]">Let&apos;s make the next release feel really simple for our customers.</p></div></div>
+        <div className="mock-line"><span className="avatar" style={{ background: "#f2e7d8", color: "#866343" }}>B</span><div><b>Ben</b> <span className="text-[#aaa]"> &nbsp; 02:28</span><p className="mt-1 text-[#666a60]">Agreed. I&apos;ll share the updated plan by Friday.</p></div></div>
+        <div className="mock-summary"><p className="font-bold"><Sparkles size={13} className="mr-1 inline" /> Summary preview</p><p className="mt-1 text-[#686d5e]">The team aligned on a simpler release and the next steps for the launch.</p></div>
+      </div>
+      <div className="participant-stack" aria-hidden="true"><div className="participant-tile"><span className="participant-portrait">A</span><span>Asha</span></div><div className="participant-tile participant-tile-alt"><span className="participant-portrait">B</span><span>Ben</span></div></div>
+      <div className="floating-label"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#ecf3d9]"><AudioLines size={16} /></span><span><b>Listening in</b><br /><span className="text-[#85887d]">Every word, in its place</span></span></div>
+    </div>
+  );
+}
+
+function NotesPreview() {
+  return (
+    <div className="intro-art">
+      <div className="document-preview">
+        <p className="eyebrow text-[#8a8c82]">Meeting notes &nbsp; / &nbsp; Example</p>
+        <h3 className="serif mt-4">Northwind Sync</h3>
+        <p className="preview-small mt-2">December 4 &nbsp; · &nbsp; 24 min &nbsp; · &nbsp; Asha, Ben</p>
+        <div className="preview-rule" />
+        <p className="preview-title">✦ &nbsp; Summary</p>
+        <p className="preview-small">The team aligned on a simpler release experience and agreed on the next steps for the launch.</p>
+        <div className="preview-rule" />
+        <p className="preview-title">Decisions</p>
+        <p className="preview-item"><Check size={14} className="shrink-0 text-[#789b37]" /> Focus the release on the core customer journey.</p>
+        <div className="preview-rule" />
+        <p className="preview-title">Action items</p>
+        <p className="preview-item"><span className="text-[#789b37]">□</span> Share the updated plan <span className="ml-auto whitespace-nowrap text-[#8b8e82]">Ben · Friday</span></p>
+        <div className="preview-rule" />
+        <p className="preview-title">Transcript</p>
+        <p className="preview-small"><b>Asha &nbsp; 02:14</b><br />Let&apos;s make the next release feel really simple for our customers.</p>
+      </div>
+    </div>
+  );
+}
+
+const features = [
+  { icon: AudioLines, title: "Real-time transcription", text: "Watch conversations turn into readable transcripts as people speak." },
+  { icon: Users, title: "Intelligent speaker identification", text: "Know who said what, and rename speakers whenever you need to." },
+  { icon: Sparkles, title: "AI-powered meeting notes", text: "Turn conversations into summaries, decisions and action items." },
+];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-10 text-lg text-zinc-950">
-      <h1 className="text-4xl font-bold tracking-tight">Meeting Notes</h1>
-      <p className="text-xl text-zinc-800">
-        Press Record, talk, press Stop. You get a link to the summary, decisions and action items.
-      </p>
-      <Suspense>
-        <HomeChooser />
-      </Suspense>
-    </main>
+    <>
+      <header className="site-header">
+        <nav className="shell site-nav" aria-label="Main navigation">
+          <Brand />
+          <div className="nav-links"><a href="#product">Product</a><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#use-cases">Use cases</a></div>
+          <a className="pill-button" href="#start">Get started <ArrowRight size={15} /></a>
+        </nav>
+      </header>
+      <main>
+        <section className="shell hero" id="product">
+          <div>
+            <p className="eyebrow mb-6"><span className="live-dot mr-2" /> A little more present, a lot more prepared</p>
+            <h1 className="serif">Your meetings deserve a better memory.</h1>
+            <p className="hero-copy">Capture every conversation, understand what matters, and turn meetings into clear decisions and actionable notes — automatically.</p>
+            <div className="hero-actions"><a className="pill-button" href="#start">Start recording <ArrowRight size={16} /></a><a className="text-link" href="#how-it-works">Explore how it works <ArrowDown size={15} /></a></div>
+            <p className="hero-note"><Headphones size={15} /> Made for conversations, not note-taking.</p>
+          </div>
+          <ProductMockup />
+        </section>
+
+        <section className="section bg-[#f1f0e8]" id="features">
+          <div className="shell intro-grid">
+            <div><p className="eyebrow mb-5 text-[#777a70]">Less typing. More listening.</p><h2 className="serif section-heading">Effortless notes, enhanced instantly.</h2><div className="feature-list">{features.map(({ icon: Icon, title, text }) => <div className="feature-row" key={title}><span className="icon-box"><Icon size={18} strokeWidth={1.5} /></span><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div>
+            <NotesPreview />
+          </div>
+        </section>
+
+        <section className="section shell" id="how-it-works">
+          <div className="story-grid"><div className="story-copy"><p className="eyebrow text-[#777a70]">From conversation to clarity</p><h2 className="serif section-heading mt-5">The details, without the distraction.</h2><p>Be there for the conversation. Venxa keeps track of what was said, so you can come back to what matters.</p><a className="text-link mt-7" href="#start">See it in action <ArrowRight size={16} /></a></div><NotesPreview /></div>
+          <div className="steps">
+            <div className="step"><span className="eyebrow text-[#92968b]">01 / Capture</span><h3 className="serif">Start listening.</h3><p>Record your microphone, a shared browser tab, or both. Try a sample meeting to see the flow.</p></div>
+            <div className="step"><span className="eyebrow text-[#92968b]">02 / In the moment</span><h3 className="serif">Stay present.</h3><p>Follow the live transcript, rename speakers and highlight the moments worth returning to.</p></div>
+            <div className="step"><span className="eyebrow text-[#92968b]">03 / After the meeting</span><h3 className="serif">Leave with clarity.</h3><p>Find summaries, decisions and action items alongside links back to the original conversation.</p></div>
+          </div>
+        </section>
+
+        <section className="section dark-section"><div className="shell"><p className="eyebrow text-[#b8c2a2]">A better kind of busy</p><h2 className="serif section-heading mt-5 max-w-xl">Helping busy people through busy days.</h2><p className="mt-5 text-sm text-[#b7bbad]">Illustrative examples, not customer endorsements.</p><div className="quotes"><div className="quote"><p>“A little more focus in the meeting, and a lot less catching up afterwards.”</p><small>Illustrative team lead</small></div><div className="quote"><p>“The most useful notes are the ones that bring you right back to the conversation.”</p><small>Illustrative project manager</small></div><div className="quote"><p>“It&apos;s easier to move forward when everyone knows what was decided.”</p><small>Illustrative designer</small></div></div></div></section>
+
+        <section className="section shell" id="use-cases"><div className="story-grid"><div><p className="eyebrow text-[#777a70]">Fits your day</p><h2 className="serif section-heading mt-5">Works wherever you do, how you do.</h2></div><p className="max-w-md leading-7 text-[#6d7067]">Capture audio from your microphone or a shared browser tab in Chrome or Edge. Use it with meetings running in a browser tab; no official app integrations are required.</p></div><div className="compat-list"><div>Google Meet</div><div>Zoom in browser</div><div>Teams in browser</div><div>Browser meetings</div></div><p className="mt-4 text-xs text-[#777a70]">Share the meeting tab and enable tab audio when prompted. These are usage contexts, not official integrations.</p></section>
+
+        <section className="section bg-[#f1f0e8]" id="start"><div className="shell story-grid"><div className="story-copy"><p className="eyebrow text-[#777a70]">Ready when you are</p><h2 className="serif section-heading mt-5">Make space for the conversation.</h2><p>Choose what you&apos;d like to capture, or take Venxa for a spin with a sample meeting.</p><p className="mt-5 text-sm text-[#777a70]"><Mic size={15} className="mr-2 inline" /> Chrome and Edge on desktop</p></div><Suspense><HomeChooser /></Suspense></div></section>
+        <section className="final-cta"><div className="shell flex flex-wrap items-end justify-between gap-8"><div><p className="eyebrow mb-5">Meetings, remembered</p><h2 className="serif section-heading">Perfect meeting memory.</h2><p className="mt-5">Stop worrying about what you missed. Focus on the conversation.</p></div><a className="pill-button dark" href="#start">Start recording <ArrowRight size={16} /></a></div></section>
+      </main>
+      <footer className="shell footer"><div className="footer-grid"><div><Brand /><p className="mt-3 text-sm text-[#777a70]">Make every conversation count.</p></div><div className="footer-links"><a href="#product">Product</a><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="https://github.com/priyacha123/wingsa_ai_notetracker">Documentation</a></div></div><div className="mt-12 flex flex-wrap justify-between gap-3 border-t border-[#dedfd5] pt-6 text-xs text-[#777a70]"><span>© {new Date().getFullYear()} Venxa AI NoteTracker</span><span>Built for better conversations.</span></div></footer>
+    </>
   );
 }
