@@ -98,7 +98,9 @@ export function defaultRecorderDeps(): RecorderDeps {
     epochNow: () => Date.now(),
     newSessionId: () => nanoid(),
     newHighlightId: () => nanoid(10),
-    finishTimeoutMs: 4000,
+    // A server that is behind (slow CPU) still owes the last segments when Stop is pressed; giving up early loses
+    // the end of the recording. A fast server answers `finish` at once, so a long limit costs nothing there.
+    finishTimeoutMs: 10_000,
   };
 }
 

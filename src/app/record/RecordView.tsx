@@ -37,7 +37,7 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
   };
 
   const support = useBrowserSupport(sources !== "replay" && sources.includes("tab"));
-  const unsupported = sources !== "replay" && support !== null && !support.supported;
+  const unsupported = sources !== "replay" && !support.supported;
   const working = state === "finishing" || state === "saving" || state === "summarizing";
   const finished = state === "done" || (snapshot.link !== null && snapshot.retryStage !== null);
 

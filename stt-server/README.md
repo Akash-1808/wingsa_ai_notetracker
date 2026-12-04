@@ -32,6 +32,20 @@ $env:WHISPER_MODEL = "small.en"; $env:WHISPER_DEVICE = "cpu"   # CPU dev; use la
 
 `/health` returns `ready: false` while the model loads (first start can take minutes), then `ready: true`.
 
+### NVIDIA GPU
+
+`requirements-ml.txt` also installs the CUDA 12 cuBLAS and cuDNN 9 libraries on Windows, and `app/cuda.py` puts them on
+the DLL path, so nothing else needs installing besides an NVIDIA driver (CUDA 12 capable, 525 or newer):
+
+```powershell
+$env:WHISPER_MODEL = "large-v3-turbo"; $env:WHISPER_DEVICE = "cuda"; $env:WHISPER_COMPUTE_TYPE = "float16"
+./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8765
+```
+
+`/health` should report `"device": "cuda"`. `large-v3-turbo` in float16 fits a 6 GB card (checked on an RTX 3050 laptop
+GPU); use `small.en` for a smaller download. The speaker model (ECAPA) still runs on the CPU and only looks at the
+middle 4 s of each segment, which keeps segment closing fast.
+
 ## Commands
 
 | | |
