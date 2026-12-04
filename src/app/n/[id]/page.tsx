@@ -133,7 +133,7 @@ export default async function NotesPage({ params }: PageProps<"/n/[id]">) {
             <ul className="flex flex-col gap-2">
               {highlights.map((h) => (
                 <li key={h.id} className="flex items-baseline gap-3">
-                  <span aria-hidden>★</span>
+                  <i aria-hidden="true" className="ph ph-star" />
                   {h.lineId ? (
                     <TimeLink lineId={h.lineId} ms={h.timestampMs} known />
                   ) : (

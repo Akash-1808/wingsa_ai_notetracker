@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { checkBrowserSupport } from "@/lib/browser-support";
+import { useBrowserSupport } from "@/hooks/useBrowserSupport";
 
 const CHOICES = [
   { value: "mic", label: "Microphone", hint: "You in the room, or on a call through headphones" },
@@ -14,7 +14,7 @@ export function HomeChooser() {
   const router = useRouter();
   const params = useSearchParams();
   const [choice, setChoice] = useState<string>("mic");
-  const [support] = useState(() => checkBrowserSupport({ needsTab: false }));
+  const support = useBrowserSupport(false);
 
   const go = (sources: string) => {
     const q = new URLSearchParams({ sources });
@@ -27,7 +27,7 @@ export function HomeChooser() {
 
   return (
     <div className="flex flex-col gap-5 rounded-xl border border-[#dedfd5] bg-[#fffefa] p-6 shadow-[0_12px_35px_#333b250d] sm:p-8">
-      {!support.supported && (
+      {support && !support.supported && (
         <div role="alert" className="rounded-lg border border-rose-400 bg-rose-50 px-4 py-3" data-testid="unsupported">
           {support.reasons.map((r) => (
             <p key={r}>{r}</p>
@@ -53,7 +53,7 @@ export function HomeChooser() {
         <button
           type="button"
           data-testid="record"
-          disabled={!support.supported}
+          disabled={!support?.supported}
           onClick={() => go(choice)}
           className="pill-button disabled:opacity-40"
         >

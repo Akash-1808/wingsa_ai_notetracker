@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { RecordingSession, type RecorderSnapshot, type StartOptions } from "@/lib/session/recorder";
 import { openPersistence, type SessionRow } from "@/lib/transcript/persist";
 import type { AppErrorCode } from "@/lib/errors";
+import { startLiveHighlights, type LiveHighlightsState } from "@/lib/notes/live-highlights-client";
 
 export interface RecordingApi {
   snapshot: RecorderSnapshot;
@@ -13,6 +14,7 @@ export interface RecordingApi {
   saved: SessionRow | null;
   /** True once we know whether there is a saved session (so the page can wait before auto-starting). */
   savedChecked: boolean;
+  liveHighlights: LiveHighlightsState;
   start(options: StartOptions): Promise<void>;
   stop(): Promise<void>;
   highlight(label?: string): void;
@@ -31,6 +33,7 @@ export function useRecordingSession(): RecordingApi {
   const [saved, setSaved] = useState<SessionRow | null>(null);
   const [savedChecked, setSavedChecked] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [liveHighlights, setLiveHighlights] = useState<LiveHighlightsState>("waiting");
 
   // Look for a session an earlier visit left unfinished (crash, closed tab, failed upload).
   useEffect(() => {
@@ -54,6 +57,15 @@ export function useRecordingSession(): RecordingApi {
 
   // Elapsed clock.
   const recording = snapshot.state === "recording";
+  useEffect(() => {
+    if (!recording) return;
+    return startLiveHighlights({
+      getLines: () => recorder.getSnapshot().lines,
+      onHighlights: (items) => recorder.addAiHighlights(items),
+      onState: setLiveHighlights,
+      fetch: (...args) => fetch(...args),
+    });
+  }, [recording, recorder]);
   const startedAtPerf = snapshot.startedAtPerf;
   useEffect(() => {
     if (!recording || startedAtPerf === null) return;
@@ -92,6 +104,7 @@ export function useRecordingSession(): RecordingApi {
     elapsedMs,
     saved,
     savedChecked,
+    liveHighlights,
     start: (o) => recorder.start(o),
     stop: () => recorder.stop(),
     highlight: (l) => recorder.highlight(l),

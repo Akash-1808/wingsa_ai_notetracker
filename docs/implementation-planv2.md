@@ -4,6 +4,11 @@
 **Replaces:** [`implementation-plan.md`](./implementation-plan.md) (v1, the 4-person team split). v1 stays as background; where they differ, **v2 wins**.
 **Story:** [`story.md`](./story.md) | **Progress:** [`progress.md`](./progress.md) | **Agent rules:** [`../AGENT.md`](../AGENT.md)
 
+**User-approved extension:** Gemini is an additional notes provider for summaries, decisions, action items and
+timestamped highlights, including live highlights while recording. Mock remains the offline default. Set
+`LLM_PROVIDER=gemini`, a server-only `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.1-flash-lite`.
+The free tier has quotas and data-use terms; see [`../src/README.md`](../src/README.md).
+
 ## What changed from v1
 
 | v1 | v2 | Why |
@@ -202,10 +207,12 @@ STT_TOKEN_SECRET=                    # 32+ random bytes, base64; SAME value as s
 STT_LANGUAGE=en                      # S4: overridden per recording from the UI; "auto" = detect
 
 # Notes LLM
-LLM_PROVIDER=mock                    # mock | anthropic
+LLM_PROVIDER=mock                    # mock | anthropic | gemini
 ANTHROPIC_API_KEY=
 LLM_MODEL=claude-opus-5-5
 LLM_EFFORT=low
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.1-flash-lite
 
 # Storage
 STORAGE=file                         # file | postgres
@@ -377,12 +384,21 @@ Rules: no audio is accepted before `start` is verified (close 4401 otherwise, wi
 |---|---|---|---|
 | `POST /api/stt-token` | `{ sessionId, source }` | `SttTokenResponse` | 400 invalid; 429 over 30 calls/min per IP; 403 foreign `Origin` |
 | `POST /api/meetings` | `{ title?, durationMs, transcript, speakers, highlights }` (zod, max 2 MB, max 5,000 lines, finals only) | `201 { id, url }` | 400, 413 |
-| `POST /api/meetings/[id]/summarize` | none | `{ status, notes, notesError, summarizeMs }` | 404; idempotent if already `ready` |
+| `POST /api/meetings/[id]/summarize` | none | `{ status, notes, highlights, notesError, summarizeMs }` | 404; idempotent if already `ready` |
+| `POST /api/highlights` | `{ transcript: TranscriptLine[] }`, 1-100 final lines, max 256 KiB | `{ enabled, highlights: Highlight[] }`; disabled outside Gemini mode | 400, 403 foreign Origin, 413, 429 (2/min/IP and 6/min/process), 502 provider failure |
 | `GET /n/[id]` | page | HTML | `notFound()` |
 | `GET /api/health` | none | `{ ok, stt, llm, storage }` names only | |
 | `POST /api/meetings/[id]/ask` (S3) | `{ question }` | `{ answer }` | |
 
 `stt-server` `GET /health` → `{ ok, engine, model, device, diarize, sessions }`.
+
+Gemini uses the official `@google/genai` SDK on the server with JSON Schema output, runtime Zod validation and a 20 s
+request timeout. Full notes require `highlights: [{ label, line }]` (up to 8); base mock/Anthropic output keeps this
+field optional for compatibility. All citations are validated before mapping to saved line IDs and timestamps.
+AI highlight IDs are stable hashes of cited line IDs (`ai-` prefix), deduplicated and merged with manual marks.
+The browser polls only during recording, after at least 3 final lines, at 60 s intervals with new speech, sending
+the latest 100 final lines. Requests never overlap, time out after 25 s and are aborted on Stop/unmount. Live failure
+is explicit and retries at the next interval; full notes retain the existing retry-once/transcript-only fallback.
 
 Next.js 16 note: in route handlers and pages `params` is a `Promise` (`const { id } = await params`). `next.config.ts` sets `cacheComponents: false` (the scaffold turns it on; with it, `export const dynamic` and `runtime` are rejected and every request-time read needs Suspense, which this request-time app does not want). So: route handlers and the `/n/[id]` page export `dynamic = "force-dynamic"`; do **not** export `runtime` (Node.js is the default).
 

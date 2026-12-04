@@ -40,7 +40,7 @@ export function ErrorBanner({
             )}
             {onDismiss && (
               <button type="button" aria-label="Dismiss" onClick={() => onDismiss(e.code)} className="px-2 text-xl leading-none text-zinc-700">
-                ×
+                <i aria-hidden="true" className="ph ph-x" />
               </button>
             )}
           </div>

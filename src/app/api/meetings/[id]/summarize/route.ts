@@ -19,6 +19,7 @@ const view = (r: SummarizeResult) => ({
   status: r.status,
   notes: r.notes,
   notesError: r.notesError,
+  highlights: r.highlights,
   summarizeMs: r.timings.summarizeMs ?? null,
 });
 

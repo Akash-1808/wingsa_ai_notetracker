@@ -46,6 +46,14 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ STORAGE: "postgres" })).toThrow(/DATABASE_URL/);
   });
 
+  it("requires a Gemini key and keeps its model separate from Anthropic", () => {
+    expect(() => parseEnv({ LLM_PROVIDER: "gemini" })).toThrow(/GEMINI_API_KEY/);
+    expect(() => parseEnv({ LLM_PROVIDER: "gemini", GEMINI_API_KEY: "  " })).toThrow(/GEMINI_API_KEY/);
+    const env = parseEnv({ LLM_PROVIDER: "gemini", GEMINI_API_KEY: "test-key" });
+    expect(env.GEMINI_MODEL).toBe("gemini-3.1-flash-lite");
+    expect(env.LLM_MODEL).toBe("claude-opus-5-5");
+  });
+
   it("rejects unknown enum values and a non-http webhook", () => {
     expect(() => parseEnv({ STT_PROVIDER: "deepgram" })).toThrow(EnvError);
     expect(() => parseEnv({ LLM_EFFORT: "ultra" })).toThrow(EnvError);

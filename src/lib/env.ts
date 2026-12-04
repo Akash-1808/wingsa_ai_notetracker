@@ -12,8 +12,10 @@ const EnvSchema = z
     STT_TOKEN_SECRET: z.string().optional(),
     STT_LANGUAGE: z.string().default("en"),
 
-    LLM_PROVIDER: z.enum(["mock", "anthropic"]).default("mock"),
+    LLM_PROVIDER: z.enum(["mock", "anthropic", "gemini"]).default("mock"),
     ANTHROPIC_API_KEY: z.string().optional(),
+    GEMINI_API_KEY: z.string().optional(),
+    GEMINI_MODEL: z.string().default("gemini-3.1-flash-lite"),
     LLM_MODEL: z.string().default("claude-opus-5-5"),
     LLM_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("low"),
 
@@ -38,6 +40,9 @@ const EnvSchema = z
     }
     if (env.LLM_PROVIDER === "anthropic") {
       need(Boolean(env.ANTHROPIC_API_KEY), "ANTHROPIC_API_KEY", "is required with LLM_PROVIDER=anthropic");
+    }
+    if (env.LLM_PROVIDER === "gemini") {
+      need(Boolean(env.GEMINI_API_KEY?.trim()), "GEMINI_API_KEY", "is required with LLM_PROVIDER=gemini");
     }
     if (env.STORAGE === "postgres") {
       need(Boolean(env.DATABASE_URL), "DATABASE_URL", "is required with STORAGE=postgres");

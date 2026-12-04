@@ -18,8 +18,9 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@google/genai": "^3.7.0",
+    "@phosphor-icons/web": "^2.1.2",
     "idb": "^8.0.4",
-    "lucide-react": "^1.87.0",
     "nanoid": "^6.0.2",
     "next": "16.5.0",
     "postgres": "^4.2.0",

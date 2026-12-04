@@ -1,8 +1,9 @@
 import type { MeetingNotes, MeetingRecord } from "@/types/shared";
 import { NotesAttemptError, type NotesLlm } from "./llm";
 import { LlmNotesSchema, NOTES_FAILED_MESSAGE, NO_SPEECH_MESSAGE, type LlmNotes } from "./schema";
+import { mapHighlights, mergeHighlights } from "./highlights";
 
-export type SummarizeResult = Pick<MeetingRecord, "status" | "notes" | "notesError" | "timings">;
+export type SummarizeResult = Pick<MeetingRecord, "status" | "notes" | "notesError" | "timings" | "highlights">;
 
 export interface SummarizeDeps {
   now?: () => number;
@@ -18,7 +19,7 @@ export function validateLlmNotes(raw: unknown, lineCount: number): LlmNotes {
   if (!parsed.success) throw new NotesAttemptError("The notes did not match the expected format");
   const notes = parsed.data;
   if (notes.summary.trim() === "") throw new NotesAttemptError("The summary was empty");
-  const cited = [...notes.decisions.map((d) => d.line), ...notes.actionItems.map((a) => a.line)];
+  const cited = [...notes.decisions.map((d) => d.line), ...notes.actionItems.map((a) => a.line), ...(notes.highlights ?? []).map((h) => h.line)];
   if (cited.some((n) => n < 1 || n > lineCount)) {
     throw new NotesAttemptError("The notes cited a line that is not in the transcript");
   }
@@ -45,7 +46,7 @@ export function mapNotes(notes: LlmNotes, transcript: MeetingRecord["transcript"
  * transcript and says so. An empty transcript never reaches the LLM. Never throws.
  */
 export async function summarize(
-  record: Pick<MeetingRecord, "transcript" | "timings">,
+  record: Pick<MeetingRecord, "transcript" | "timings"> & Partial<Pick<MeetingRecord, "highlights">>,
   llm: NotesLlm,
   deps: SummarizeDeps = {},
 ): Promise<SummarizeResult> {
@@ -53,18 +54,20 @@ export async function summarize(
   const t0 = now();
   const timings = (): MeetingRecord["timings"] => ({ ...record.timings, summarizeMs: Math.round(now() - t0) });
   const lines = record.transcript;
+  const highlights = record.highlights ?? [];
 
   if (lines.length === 0) {
-    return { status: "transcript_only", notes: null, notesError: NO_SPEECH_MESSAGE, timings: timings() };
+    return { status: "transcript_only", notes: null, notesError: NO_SPEECH_MESSAGE, highlights, timings: timings() };
   }
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const notes = mapNotes(validateLlmNotes(await llm.generate(lines), lines.length), lines);
-      return { status: "ready", notes, notesError: null, timings: timings() };
+      const generated = validateLlmNotes(await llm.generate(lines), lines.length);
+      const notes = mapNotes(generated, lines);
+      return { status: "ready", notes, notesError: null, highlights: mergeHighlights(highlights, mapHighlights(generated.highlights ?? [], lines)), timings: timings() };
     } catch (e) {
       deps.onAttemptFailed?.(attempt, e);
     }
   }
-  return { status: "transcript_only", notes: null, notesError: NOTES_FAILED_MESSAGE, timings: timings() };
+  return { status: "transcript_only", notes: null, notesError: NOTES_FAILED_MESSAGE, highlights, timings: timings() };
 }

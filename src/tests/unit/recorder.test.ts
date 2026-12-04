@@ -128,6 +128,41 @@ function setup(over: Partial<RecorderDeps> = {}) {
 
 const snap = (r: RecordingSession) => r.getSnapshot();
 
+it("persists live AI highlights once, retains manual markers and uploads both on Stop", async () => {
+  const s = setup();
+  await s.rec.start({ sources: ["mic"], language: null });
+  s.providers[0].say({ segmentId: "s1", text: "We agreed.", isFinal: true, startSec: 1 });
+  s.rec.highlight("Manual marker");
+  const item = { id: "ai-line", timestampMs: 1000, label: "A decision" };
+  await s.rec.addAiHighlights([item]);
+  await s.rec.addAiHighlights([item]);
+  expect(snap(s.rec).highlights).toHaveLength(2);
+  const db = await openPersistence(s.dbName);
+  expect((await db.getSession("sess-1"))?.highlights).toHaveLength(2);
+  db.close();
+  await s.rec.stop();
+  const call = s.fetchMock.mock.calls.find(([url]) => url === "/api/meetings");
+  expect(JSON.parse(String(call?.[1]?.body)).highlights).toContainEqual(item);
+  await s.rec.addAiHighlights([{ id: "ai-late", timestampMs: 1000 }]);
+  expect(snap(s.rec).highlights).toHaveLength(2);
+});
+
+it("reports AI highlight storage failures and allows the same result to be saved on retry", async () => {
+  const persistence = await openPersistence(`ai-save-${++dbN}`);
+  const add = vi.spyOn(persistence, "addHighlight").mockRejectedValueOnce(new Error("storage full"));
+  const s = setup({ openPersistence: async () => persistence });
+  await s.rec.start({ sources: ["mic"], language: null });
+  s.providers[0].say({ segmentId: "s1", text: "We agreed.", isFinal: true, startSec: 1 });
+  const item = { id: "ai-line", timestampMs: 1000, label: "A decision" };
+  await expect(s.rec.addAiHighlights([item])).rejects.toMatchObject({ code: "SAVE_FAILED" });
+  expect(snap(s.rec).errors.some((error) => error.code === "SAVE_FAILED")).toBe(true);
+  expect(snap(s.rec).highlights).toEqual([]);
+  await s.rec.addAiHighlights([item, item, { id: "ai-invalid", timestampMs: 9999 }]);
+  expect(snap(s.rec).highlights).toEqual([item]);
+  expect(add).toHaveBeenCalledTimes(2);
+  await s.rec.stop();
+});
+
 describe("start", () => {
   it("captures, connects one provider per source, and reaches recording", async () => {
     const s = setup();
