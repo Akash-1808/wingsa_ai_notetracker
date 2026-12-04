@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { TranscriptLine } from "@/types/shared";
+import type { Highlight, TranscriptLine } from "@/types/shared";
+import { lineAt } from "@/lib/notes/view";
 import { TranscriptLineRow } from "./TranscriptLineRow";
 
 const STICK_PX = 80; // closer than this to the bottom counts as "following the live edge"
@@ -10,14 +11,17 @@ export function TranscriptView({
   lines,
   onRename,
   emptyHint,
+  highlights = [],
 }: {
   lines: TranscriptLine[];
   onRename?: (key: string, name: string) => void;
   emptyHint?: string;
+  highlights?: readonly Highlight[];
 }) {
   const box = useRef<HTMLDivElement>(null);
   const stuck = useRef(true);
   const [atBottom, setAtBottom] = useState(true);
+  const highlightedIds = new Set(highlights.map((highlight) => lineAt(lines, highlight.timestampMs)?.id));
 
   // Follow new lines only while the reader is at the bottom; otherwise leave their scroll position alone.
   useEffect(() => {
@@ -57,7 +61,7 @@ export function TranscriptView({
         ) : (
           <ul className="divide-y divide-zinc-100">
             {lines.map((l) => (
-              <TranscriptLineRow key={l.id} line={l} onRename={onRename} />
+              <TranscriptLineRow key={l.id} line={l} onRename={onRename} highlighted={highlightedIds.has(l.id)} />
             ))}
           </ul>
         )}

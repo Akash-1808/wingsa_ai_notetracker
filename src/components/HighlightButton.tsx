@@ -19,7 +19,7 @@ export function HighlightButton({ count, onHighlight, disabled }: { count: numbe
         flash ? "border-[#b4d94c] bg-[#e6f4bd] text-zinc-950" : "border-[#d7d9cf] bg-white text-zinc-950 hover:bg-[#f1f5e6]"
       }`}
     >
-      ★ Highlight{count > 0 ? ` (${count})` : ""}
+      <i aria-hidden="true" className="ph ph-star" /> Highlight{count > 0 ? ` (${count})` : ""}
     </button>
   );
 }

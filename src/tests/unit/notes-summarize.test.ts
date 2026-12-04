@@ -146,6 +146,26 @@ describe("summarize", () => {
     const r = await summarize({ transcript, timings: {} }, fakeLlm(good));
     expect(Object.keys(r.timings)).toEqual(["summarizeMs"]);
   });
+
+  it("maps and deduplicates AI highlights while preserving manual and live highlights", async () => {
+    const llm = fakeLlm({ ...good, highlights: [{ label: "Queue selected", line: 1 }, { label: "Queue agreed", line: 1 }] });
+    const manual = { id: "manual", timestampMs: 2000, label: "Important" };
+    const first = await summarize({ ...record, highlights: [manual] }, llm);
+    expect(first.highlights).toHaveLength(2);
+    expect(first.highlights).toContainEqual(manual);
+    expect(first.highlights[0]).toMatchObject({ id: expect.stringMatching(/^ai-/), timestampMs: 0, label: "Queue agreed" });
+    const second = await summarize({ ...record, highlights: first.highlights }, llm);
+    expect(second.highlights).toEqual(first.highlights);
+  });
+
+  it("invalid highlight references trigger retry and preserve highlights on failure", async () => {
+    const llm = fakeLlm({ ...good, highlights: [{ label: "Invalid", line: 100 }] });
+    const highlights = [{ id: "manual", timestampMs: 0 }];
+    const result = await summarize({ ...record, highlights }, llm);
+    expect(result.status).toBe("transcript_only");
+    expect(result.highlights).toEqual(highlights);
+    expect(llm.calls).toBe(2);
+  });
 });
 
 describe("MockNotesLlm", () => {

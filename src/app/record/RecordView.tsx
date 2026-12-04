@@ -53,10 +53,10 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
       <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="eyebrow text-[#85887d]">Your workspace</p><h1 className="serif mt-2 text-4xl sm:text-5xl">Meeting recording</h1><p className="mt-2 text-sm text-[#777a70]">Capture the conversation. We&apos;ll keep the details.</p></div>
-        {!unsupported && (
+        {!unsupported && (sources === "replay" || support !== null) && (
           <RecordControls
             state={state}
-            highlightCount={snapshot.highlights.length}
+            highlightCount={snapshot.highlights.filter((h) => !h.id.startsWith("ai-")).length}
             needsStartClick={needsStartClick}
             onStart={start}
             onStop={() => void api.stop()}
@@ -64,7 +64,7 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
           />
         )}
       </div>
-      {unsupported && (
+      {unsupported && support && (
         <div role="alert" className="rounded-lg border border-rose-400 bg-rose-50 px-4 py-3" data-testid="unsupported">
           {support.reasons.map((r) => (
             <p key={r}>{r}</p>
@@ -95,7 +95,7 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
 
       <div className="workspace-panel flex h-[55vh] min-h-80 flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#eeeee7] px-5 py-4"><div><h2 className="font-semibold">Live transcript</h2><p className="mt-1 text-xs text-[#8a8c82]">Select a speaker name to rename them</p></div><span className="text-xs text-[#8a8c82]">{snapshot.lines.length} lines</span></div>
-        <TranscriptView lines={snapshot.lines} onRename={state === "recording" ? api.rename : undefined} />
+        <TranscriptView lines={snapshot.lines} highlights={snapshot.highlights} onRename={state === "recording" ? api.rename : undefined} />
       </div>
 
       {working && <p className="text-base text-zinc-700">Keep this tab open until the link appears.</p>}
@@ -108,7 +108,16 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
       <aside className="workspace-panel workspace-sidebar" aria-label="Meeting information">
         <section><h3>Meeting information</h3><p className="font-semibold">Meeting recording</p><p className="text-[#777a70]">{sources === "replay" ? "Sample recording" : sources.includes("tab") ? (sources.includes("mic") ? "Microphone + browser tab" : "Browser tab") : "Microphone"}</p>{state === "recording" && <p className="text-[#777a70]">Duration &nbsp; {formatClock(api.elapsedMs)}</p>}</section>
         <section><h3>Participants</h3>{Object.values(snapshot.speakers).length ? Object.values(snapshot.speakers).map((name, i) => <p key={i}>{name}</p>) : <p className="text-[#8a8c82]">Speakers will appear here as they talk.</p>}</section>
-        <section><h3>Highlighted moments</h3>{snapshot.highlights.length ? snapshot.highlights.map((highlight) => <p key={highlight.id}><span className="text-[#769d32]">★</span> &nbsp; {formatClock(highlight.timestampMs)}{highlight.label ? ` · ${highlight.label}` : ""}</p>) : <p className="text-[#8a8c82]">Mark important moments while recording.</p>}</section>
+        <section>
+          <h3>Highlighted moments</h3>
+          {state === "recording" && <p role="status" className="text-[#777a70]">{
+            api.liveHighlights === "error" ? "AI highlights unavailable. Retrying in a minute; manual highlights still work." :
+            api.liveHighlights === "disabled" ? "Enable Gemini on the server for AI highlights." :
+            api.liveHighlights === "updating" ? "Finding important moments..." :
+            "AI highlights check new speech about once a minute."
+          }</p>}
+          {snapshot.highlights.length ? snapshot.highlights.map((highlight) => <p key={highlight.id}><i aria-hidden="true" className="ph ph-star text-[#769d32]" /> &nbsp; {formatClock(highlight.timestampMs)}{highlight.id.startsWith("ai-") ? " · AI" : ""}{highlight.label ? ` · ${highlight.label}` : ""}</p>) : <p className="text-[#8a8c82]">Mark important moments while recording.</p>}
+        </section>
       </aside>
       </div>
 

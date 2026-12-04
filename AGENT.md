@@ -51,7 +51,7 @@ npm test                        # vitest
 npm run e2e                     # Playwright: mock STT + scripted stt-server, fake mic
 npm run build
 npm run stt:fake                # stt-server in scripted mode (no model needed)
-npm run smoke:llm               # needs ANTHROPIC_API_KEY
+npm run smoke:llm               # needs a real LLM_PROVIDER and its server API key
 npm run backup-notes            # prints a finished notes link (demo backup)
 ```
 
@@ -79,6 +79,7 @@ Everything runs offline by default:
 | `WHISPER_BACKEND` / `VAD_BACKEND` / `DIARIZE_BACKEND` | `faster-whisper` / `silero` / `ecapa` | `fake` / `energy` / `fake` in unit tests |
 | `WHISPER_MODEL` | `large-v3-turbo` on GPU | `small.en` or `base.en` with `WHISPER_DEVICE=cpu` for dev |
 | `LLM_PROVIDER` | `mock` | `anthropic` + `ANTHROPIC_API_KEY`, `LLM_MODEL=claude-opus-5-5`, `LLM_EFFORT=low` |
+| `LLM_PROVIDER=gemini` | opt-in | `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.1-flash-lite` (quota-limited free tier) |
 | `STORAGE` | `file` (`.data/`) | `postgres` + `DATABASE_URL` (required when deployed) |
 
 Tests never download models, call the network, or need a GPU or a key. ML libraries (`faster_whisper`, `torch`, `silero_vad`, `speechbrain`) are imported lazily inside their backend classes so the core test suite runs with `requirements.txt` only.
@@ -110,6 +111,9 @@ Tests never download models, call the network, or need a GPU or a key. ML librar
 - All user-visible errors are `AppError` codes with messages in `USER_MESSAGES`. No raw exception text in the UI.
 
 ### Notes and the LLM
+- Gemini uses the server-only official `@google/genai` SDK with JSON Schema output and Zod validation. `GEMINI_MODEL` is separate from the Anthropic model setting.
+- Gemini can generate live highlights from bounded finalized transcript windows once a minute via `/api/highlights`; keep origin, size and rate-limit guards. Preserve manual highlights, persist live AI highlights and discard late results after Stop.
+- Free-tier Gemini quotas and data-use terms apply; never promise unlimited free usage or silently switch to a paid model or fabricated notes.
 - Call Claude only from server code, with the official `@anthropic-ai/sdk`: `client.messages.parse` + `zodOutputFormat(LlmNotesSchema)` in `output_config`, alongside `effort`.
 - Model defaults to `claude-opus-5-5` (`LLM_MODEL`). Do not change the model on your own; it is the team's call.
 - On this model: no `temperature`/`top_p`, no assistant prefill, no `thinking` budget (`effort` is the dial). Check `stop_reason === "refusal"` and a null `parsed_output` before using the result.

@@ -1,5 +1,5 @@
 // Calls the real notes LLM once with the 5-minute fixture transcript and reports validity and timing.
-// Costs one request. Needs ANTHROPIC_API_KEY (environment or .env.local); the key is never printed.
+// Uses the configured Gemini or Anthropic provider (environment or .env.local); the key is never printed.
 //
 //   npm run smoke:llm
 //
@@ -20,11 +20,12 @@ if (existsSync(envPath)) {
   }
 }
 
-if (!process.env.ANTHROPIC_API_KEY) {
-  console.error("SKIP  ANTHROPIC_API_KEY is not set (put it in src/.env.local). Nothing was called.");
+const provider = process.env.LLM_PROVIDER;
+const keyName = provider === "gemini" ? "GEMINI_API_KEY" : provider === "anthropic" ? "ANTHROPIC_API_KEY" : null;
+if (!keyName || !process.env[keyName]) {
+  console.error("SKIP  Configure LLM_PROVIDER and its server API key in src/.env.local. Nothing was called.");
   process.exit(2);
 }
-process.env.LLM_PROVIDER = "anthropic";
 
 const { getEnv } = await import("../lib/env.ts");
 const { createNotesLlm } = await import("../lib/notes/factory.ts");
@@ -43,7 +44,7 @@ const transcript = fixture.lines.map((l, i) => ({
   isFinal: true,
 }));
 
-console.log(`model ${env.LLM_MODEL}, effort ${env.LLM_EFFORT}, ${transcript.length} lines`);
+console.log(`provider ${provider}, model ${provider === "gemini" ? env.GEMINI_MODEL : env.LLM_MODEL}, ${transcript.length} lines`);
 const t0 = performance.now();
 const result = await summarize({ transcript, timings: {} }, createNotesLlm(env), {
   onAttemptFailed: (n, e) => console.error(`attempt ${n} failed: ${e instanceof Error ? e.message : "unknown error"}`),
@@ -54,7 +55,7 @@ const notes = result.notes;
 const ok = result.status === "ready" && notes && notes.summary.length > 0;
 console.log(`status ${result.status} in ${ms} ms (target < ${TARGET_MS} ms)`);
 if (notes) {
-  console.log(`summary ${notes.summary.length} chars, ${notes.decisions.length} decisions, ${notes.actionItems.length} action items`);
+  console.log(`summary ${notes.summary.length} chars, ${notes.decisions.length} decisions, ${notes.actionItems.length} action items, ${result.highlights.length} highlights`);
   for (const a of notes.actionItems) console.log(`  - ${a.task} | ${a.owner ?? "?"} | ${a.due ?? "-"}`);
 }
 if (!ok) {
@@ -62,7 +63,7 @@ if (!ok) {
   process.exit(1);
 }
 if (ms > TARGET_MS) {
-  console.error("SLOW  valid notes but over the 10 s target: keep LLM_EFFORT=low, trim the prompt (plan M10.8).");
+  console.error("SLOW  valid notes but over the 10 s target; inspect provider latency and prompt size.");
   process.exit(3);
 }
 console.log("PASS");

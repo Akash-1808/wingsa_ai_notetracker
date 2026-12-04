@@ -20,9 +20,6 @@ npm run dev                    # http://localhost:3000
 
 Open the page, choose **Try it with a sample recording** (or **Record** and speak). The mock recognizer replays a
 scripted meeting; add `?mockFast=1` to the URL to run it 10x faster. `?debug=1` on `/record` shows the first-words lag.
-The landing page introduces the product and leads to the audio-source chooser. The recording workspace uses the same
-capture and persistence pipeline; shared notes remain server-rendered and readable without JavaScript. Meeting-app
-names on the landing page describe browser-tab usage, not official integrations.
 
 ## Environment (`.env.local`, server side only)
 
@@ -88,3 +85,61 @@ tests/unit      Vitest;  tests/e2e  Playwright
 
 Tab audio capture (`getDisplayMedia`) and real microphones cannot be driven by Playwright. They are on the manual
 checklist in `../docs/progress.md` (M10). `/dev/audio` is a development-only probe and returns 404 in production builds.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Desktop Chrome or Edge]
+
+    subgraph Browser
+        MIC[Microphone / Tab Audio]
+        AUDIO[16 kHz PCM16 Capture]
+        IDB[IndexedDB Transcript]
+        UI[Live Transcript UI]
+    end
+
+    subgraph Next[Next.js 16 Server]
+        API[API Routes]
+        TOKEN[Signed STT Tokens]
+        NOTES[Meeting and Summary APIs]
+    end
+
+    subgraph STT[Self-Hosted STT Server]
+        WS[FastAPI WebSocket]
+        VAD[VAD]
+        WHISPER[Faster-Whisper]
+        SPK[Speaker Diarization]
+    end
+
+    FILE[File JSON Storage]
+    PG[PostgreSQL]
+    CLAUDE[Anthropic Claude]
+
+    U --> UI
+    MIC --> AUDIO
+    AUDIO -->|Mock STT| NOTES
+    AUDIO -->|PCM16 + 60 s HMAC token| WS
+    UI <--> IDB
+    UI -->|Save meeting| NOTES
+    API --> TOKEN --> WS
+    WS --> VAD --> WHISPER --> SPK
+    SPK -->|Interim / final transcript| UI
+    NOTES --> FILE
+    NOTES -.-> PG
+    NOTES --> CLAUDE
+    CLAUDE -->|Summary, decisions, actions| NOTES
+    NOTES -->|Share link| U
+```
+
+## Security
+
+- Store API keys, database credentials and `STT_TOKEN_SECRET` only in server environment variables or deployment secrets.
+- Use HTTPS for the app and WSS for the STT WebSocket in production.
+- Keep raw audio transient: the browser stores the transcript locally and the server does not store PCM audio.
+- Use PostgreSQL instead of local JSON files for durable production deployments.
+- Meeting URLs use unguessable 21-character IDs; links are currently bearer-style and have `noindex, nofollow` metadata.
+- Set `DATA_RETENTION_DAYS` to control automatic deletion of old meeting records.
+- Security response headers are enabled for browser-facing routes.
+
+Production deployments should also add private-link authorization or passwords, TLS certificates, database encryption at rest, backup encryption, provider data-retention controls, centralized audit logs and regular dependency scanning.

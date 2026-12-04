@@ -29,7 +29,7 @@ export function RecordControls({
           onClick={onStop}
           className="rounded-full bg-[#a34338] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#85362d]"
         >
-          ■ Stop
+          <i aria-hidden="true" className="ph ph-stop" /> Stop
         </button>
         <HighlightButton count={highlightCount} onHighlight={onHighlight} />
       </div>
@@ -43,7 +43,7 @@ export function RecordControls({
         onClick={onStart}
         className="pill-button"
       >
-        ● {state === "failed" ? "Try again" : "Record"}
+        <i aria-hidden="true" className="ph ph-record" /> {state === "failed" ? "Try again" : "Record"}
       </button>
     );
   }

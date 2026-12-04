@@ -123,6 +123,22 @@ describe("POST /api/meetings", () => {
 });
 
 describe("POST /api/meetings/[id]/summarize", () => {
+  it("persists generated highlights alongside the manual markers and includes them on repeated reads", async () => {
+    const { json } = await createOne();
+    const base = await new MockNotesLlm().generate(scriptToTranscriptLines());
+    vi.spyOn(MockNotesLlm.prototype, "generate").mockResolvedValue({
+      ...base, highlights: [{ label: "The decision", line: 2 }],
+    });
+    const out = await (await summarizeReq(json.id)).json();
+    const record = await (await getStore(getEnv())).get(json.id);
+    expect(out.highlights).toEqual(record?.highlights);
+    expect(record?.highlights).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "h1" }),
+      expect.objectContaining({ id: expect.stringMatching(/^ai-/), timestampMs: scriptToTranscriptLines()[1].startMs, label: "The decision" }),
+    ]));
+    expect((await (await summarizeReq(json.id)).json()).highlights).toEqual(out.highlights);
+  });
+
   it("writes ready notes whose lineIds point at real transcript lines", async () => {
     const { json } = await createOne();
     const res = await summarizeReq(json.id);

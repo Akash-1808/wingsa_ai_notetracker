@@ -372,6 +372,31 @@ export class RecordingSession {
     this.notify();
   }
 
+  async addAiHighlights(items: readonly Highlight[]): Promise<void> {
+    if (this.state !== "recording" || !this.engine) return;
+    const lines = this.engine.getFinalLines();
+    const added = [...new Map(items.map((item) => [item.id, item])).values()].filter((item) =>
+      item.id.startsWith("ai-") &&
+      !this.highlights.some((h) => h.id === item.id) &&
+      lines.some((line) => line.startMs === item.timestampMs),
+    );
+    const persistence = this.persistence;
+    const sessionId = this.sessionId;
+    if (persistence && sessionId) {
+      try {
+        await Promise.all(added.map((item) => persistence.addHighlight(sessionId, item)));
+      } catch {
+        const error = new AppError("SAVE_FAILED");
+        this.raise(error);
+        throw error;
+      }
+    }
+    if (this.state !== "recording") return;
+    this.highlights = [...new Map([...this.highlights, ...added].map((item) => [item.id, item])).values()]
+      .sort((a, b) => a.timestampMs - b.timestampMs);
+    this.notify();
+  }
+
   rename(key: string, name: string): void {
     this.engine?.rename(key, name);
     this.notify();

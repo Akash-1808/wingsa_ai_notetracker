@@ -11,7 +11,7 @@
 | STT | Self-hosted Whisper (`stt-server/`); mock in the browser until M4 |
 | Mode | mock (STT_PROVIDER=mock, LLM_PROVIDER=mock, STORAGE=file; stt-server ENGINE=scripted for tests) |
 | "Built in one go" line (M0–M9 green) | Not reached |
-| Blocked on | Nothing for M0–M9. M10 needs a GPU host, the Claude key and the stage laptop (see below) |
+| Blocked on | Nothing for M0–M9. M10 needs a GPU host, a Gemini or Claude key and the stage laptop (see below) |
 
 ### How to resume
 
@@ -240,6 +240,9 @@ Record any change to `types/shared.ts` or the WebSocket protocol, any deviation 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | User-approved Gemini provider: server-only `@google/genai`, `GEMINI_MODEL=gemini-3.1-flash-lite`, JSON Schema plus Zod, 20 s timeout, no SDK retry; mock remains default and Anthropic remains available | User requested a free model for notes, summary, actions and both live/final highlights. Free quotas/data-use terms are documented; no paid or fabricated fallback |
+| 2026-12-04 | `POST /api/highlights` accepts 1-100 final lines / 256 KiB; same-origin check, 2 requests/min/IP and 6/min/process. Client checks new speech every 60 s after at least 3 final lines, latest 100 only, 25 s client timeout; Stop aborts/ignores late responses | Bounds free-tier quota use and keeps live generation separate from audio/STT. Live failures are visible and retry on the next interval |
+| 2026-12-04 | LLM notes gain optional `highlights: [{label,line}]` (required for Gemini, max 8); server validates references, derives stable `ai-` IDs, maps timestamps and merges manual marks. Summarize API returns/persists `highlights`; shared `Highlight` shape unchanged | Backward-compatible with existing fixtures/providers/stored records; live AI marks persist in IndexedDB and final marks are readable on shared notes |
 | 2026-12-04 | v2 plan adopted: single builder, mock-first | Lets the whole app be built and tested before keys and hardware are ready |
 | 2026-12-04 | STT = self-hosted Whisper (`faster-whisper`) in our own `stt-server/`, with our own VAD segmentation and ECAPA-based online diarization; browser auth by 60 s HMAC token | Team decision; Whisper has no streaming or diarization of its own |
 | 2026-12-04 | Notes LLM default = Claude Opus 5.5, `effort: low` | Speed for the < 10 s Stop-to-notes target; changeable by env |
@@ -318,6 +321,8 @@ Record any change to `types/shared.ts` or the WebSocket protocol, any deviation 
 
 | Date | Milestone | What was done | Verify result |
 |---|---|---|---|
+| 2026-12-04 | Gemini intelligence | Optional Gemini notes provider, structured summaries/decisions/actions/final highlights, bounded live highlight endpoint and polling, transcript highlight styling, IndexedDB/manual-marker preservation, provider-aware smoke script and setup docs | lint, typecheck, 315 vitest tests, build, 14 isolated production e2e tests and 83 Python tests passed; client bundles exclude server key variables/SDK. Real Gemini not called: no key supplied |
+| 2026-12-04 | UI follow-up | Phosphor icon font, reference-inspired footer and hydration-safe browser capability checks | lint, typecheck, 290 vitest tests, build and 13 e2e tests passed; supported and unsupported browsers checked on production pages |
 | 2026-12-04 | M10 (CPU part) | `requirements-ml.txt` installed, weights prefetched, real Whisper server run on CPU, `scripts/probe-whisper.mjs`, `hooks/useBrowserSupport.ts`, ECAPA load fix | smoke_stream and browser probe pass (see M10 checkboxes); e2e 8/8, lint + typecheck clean, pytest 83 |
 | 2026-12-04 | UI refresh | Editorial landing, recording workspace and shared notes presentation; retained the existing recording and notes pipeline | lint, typecheck, 290 vitest tests, 10 e2e tests, build and 83 Python tests passed; ready notes tested without JavaScript at 375 px |
 | 2026-12-04 | M9 | `playwright.config.ts` (3 servers), `tests/e2e/` (helpers + 5 specs, 8 tests), `scripts/run-stt-fake.mjs`, `scripts/smoke-llm.mjs`, both READMEs | lint, typecheck, vitest 290, e2e 8/8, build OK, pytest 83; no secret in `.next/static` |

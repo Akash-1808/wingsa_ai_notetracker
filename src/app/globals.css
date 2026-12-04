@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Phosphor";
+  src: url("@phosphor-icons/web/regular/Phosphor.woff2") format("woff2");
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+}
+.ph { font-family: "Phosphor" !important; font-style: normal; font-weight: normal; line-height: 1; display: inline-block; }
+.ph-arrow-down::before { content: "\e03e"; }
+.ph-arrow-right::before { content: "\e06c"; }
+.ph-check::before { content: "\e182"; }
+.ph-dots-three::before { content: "\e1fe"; }
+.ph-headphones::before { content: "\e2a6"; }
+.ph-microphone::before { content: "\e326"; }
+.ph-record::before { content: "\e3ee"; }
+.ph-sparkle::before { content: "\e6a2"; }
+.ph-square::before { content: "\e45e"; }
+.ph-star::before { content: "\e46a"; }
+.ph-stop::before { content: "\e46c"; }
+.ph-users::before { content: "\e4d6"; }
+.ph-waveform::before { content: "\e802"; }
+.ph-x::before { content: "\e4f6"; }
+.ph-google-logo::before { content: "\e292"; }
+.ph-video-camera::before { content: "\e4da"; }
+.ph-microsoft-teams-logo::before { content: "\eb66"; }
+.ph-browser::before { content: "\e0f4"; }
+
 :root {
   --background: #f8f7f2;
   --foreground: #20211e;
@@ -87,13 +114,28 @@ button:disabled { cursor: not-allowed; }
 .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 45px; }
 .quote { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #55584f; padding: 26px; font-size: 16px; line-height: 1.6; }
 .quote small { color: #b7bbad; font-size: 12px; }
-.compat-list { display: grid; grid-template-columns: repeat(4,1fr); border-block: 1px solid var(--border); margin-top: 44px; }
-.compat-list div { padding: 28px 15px; text-align: center; font-weight: 700; border-right: 1px solid var(--border); }
-.compat-list div:last-child { border: 0; }
+.compat-heading { display: grid; grid-template-columns: 1.5fr 1fr; gap: 60px; border-top: 1px solid var(--border); padding-top: 24px; }
+.compat-heading h2 { font-size: clamp(30px, 3vw, 42px); line-height: 1.15; }
+.compat-heading p { max-width: 430px; line-height: 1.65; color: var(--muted); }
+.compat-list { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; align-items: center; min-height: 400px; margin-top: 36px; padding: 70px clamp(24px, 6vw, 95px); overflow: hidden; border-radius: 5px; background: #e0e3d3; }
+.compat-list::before { content: ""; position: absolute; z-index: -1; width: 650px; height: 650px; left: -180px; bottom: -450px; border: 80px solid #c8ceba; border-radius: 50%; opacity: .45; }
+.compat-list::after { content: ""; position: absolute; z-index: -1; width: 110%; height: 190px; right: -15%; top: -90px; border: 2px solid #c5ccb5; transform: rotate(24deg); opacity: .5; }
+.compat-app { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; font-size: 12px; font-weight: 600; color: #5b6250; }
+.compat-tile { display: grid; place-items: center; width: min(100%, 170px); aspect-ratio: 1; background: #fff; border: 1px solid #eeefe7; border-radius: 28px; box-shadow: 0 5px 15px #58634508; }
+.compat-tile .ph { font-size: clamp(42px, 5vw, 72px); }
 .final-cta { background: var(--lime); padding-block: 100px; }
-.footer { padding-block: 55px 28px; }
-.footer-grid { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
-.footer-links { display: flex; gap: 28px; flex-wrap: wrap; color: #60635a; font-size: 13px; }
+.footer { padding-block: 70px 26px; }
+.footer-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 60px; padding-bottom: 90px; }
+.footer-intro p { margin-top: 16px; color: #777a70; font-size: 13px; }
+.footer-navigation { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.footer-navigation div { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; }
+.footer-navigation h2 { margin-bottom: 6px; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: normal; }
+.footer-navigation a { color: #6d7067; font-size: 13px; }
+.footer-navigation a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+.footer-meta { display: flex; justify-content: space-between; gap: 15px; border-top: 1px solid var(--border); padding-top: 22px; color: #777a70; font-size: 12px; }
+.footer-wordmark { display: flex; align-items: center; justify-content: center; gap: .06em; margin-top: 45px; font-size: clamp(72px, 20vw, 270px); font-weight: 750; line-height: .8; letter-spacing: -.075em; }
+.footer-wordmark span { display: grid; place-items: center; width: .77em; height: .77em; flex: 0 0 .77em; border-radius: 50%; background: var(--foreground); color: var(--lime); font-size: .73em; letter-spacing: 0; }
+.footer-wordmark .ph { font-size: .55em; }
 .workspace { width: min(100% - 64px, 1440px); margin-inline: auto; }
 .workspace-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 20px; border-bottom: 1px solid var(--border); }
 .workspace-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; padding-block: 35px; }
@@ -132,12 +174,18 @@ button:disabled { cursor: not-allowed; }
   .steps, .quotes { grid-template-columns: 1fr; }
   .steps { gap: 24px; margin-top: 40px; }
   .step h3 { margin-top: 15px; }
-  .compat-list { grid-template-columns: 1fr 1fr; }
-  .compat-list div:nth-child(2) { border-right: 0; }
-  .compat-list div:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+  .compat-heading { grid-template-columns: 1fr; gap: 18px; }
+  .compat-list { grid-template-columns: 1fr 1fr; gap: 28px 22px; min-height: 0; padding: 35px 24px; }
+  .compat-tile { width: 115px; border-radius: 23px; }
+  .compat-tile .ph { font-size: 48px; }
   .workspace-header { align-items: flex-start; flex-wrap: wrap; }
   .workspace-sidebar { grid-template-columns: 1fr; }
   .workspace-sidebar section + section { border-top: 1px solid #eeeee7; margin-top: 0; padding-top: 20px; }
+  .footer { padding-top: 55px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 38px; padding-bottom: 45px; }
+  .footer-navigation { gap: 18px; }
+  .footer-meta { flex-wrap: wrap; }
+  .footer-wordmark { margin-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
