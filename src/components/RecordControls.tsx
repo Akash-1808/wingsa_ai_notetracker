@@ -27,7 +27,7 @@ export function RecordControls({
           type="button"
           data-testid="stop"
           onClick={onStop}
-          className="rounded-lg bg-red-600 px-8 py-3 text-xl font-bold text-white hover:bg-red-700"
+          className="rounded-full bg-[#a34338] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#85362d]"
         >
           ■ Stop
         </button>
@@ -41,7 +41,7 @@ export function RecordControls({
         type="button"
         data-testid="start"
         onClick={onStart}
-        className="rounded-lg bg-red-600 px-8 py-3 text-xl font-bold text-white hover:bg-red-700"
+        className="pill-button"
       >
         ● {state === "failed" ? "Try again" : "Record"}
       </button>
@@ -49,7 +49,7 @@ export function RecordControls({
   }
   if (state === "failed") {
     return (
-      <button type="button" data-testid="start" onClick={onStart} className="rounded-lg bg-zinc-900 px-6 py-3 text-lg font-bold text-white">
+      <button type="button" data-testid="start" onClick={onStart} className="pill-button">
         Try again
       </button>
     );

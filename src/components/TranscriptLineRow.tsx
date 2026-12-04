@@ -16,7 +16,7 @@ export const TranscriptLineRow = memo(function TranscriptLineRow({
       id={`line-${line.id}`}
       data-testid="transcript-line"
       data-final={line.isFinal}
-      className="flex items-baseline gap-3 py-1.5 target:bg-yellow-100"
+      className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3 text-base target:bg-yellow-100"
     >
       <span className="w-14 shrink-0 font-mono text-sm text-zinc-600 tabular-nums">[{formatClock(line.startMs)}]</span>
       <span className="shrink-0">

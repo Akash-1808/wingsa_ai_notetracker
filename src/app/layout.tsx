@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Meeting Notes",
+  title: "Venxa AI NoteTracker",
   description: "Record a meeting and get a shareable summary, decisions and action items.",
 };
 

@@ -26,7 +26,7 @@ export function HomeChooser() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 rounded-xl border border-[#dedfd5] bg-[#fffefa] p-6 shadow-[0_12px_35px_#333b250d] sm:p-8">
       {!support.supported && (
         <div role="alert" className="rounded-lg border border-rose-400 bg-rose-50 px-4 py-3" data-testid="unsupported">
           {support.reasons.map((r) => (
@@ -35,16 +35,16 @@ export function HomeChooser() {
         </div>
       )}
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-semibold">What should it listen to?</legend>
+        <legend className="mb-4 text-lg font-semibold">What should we listen to?</legend>
         {CHOICES.map((c) => (
           <label
             key={c.value}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 px-4 py-3 ${choice === c.value ? "border-zinc-900 bg-zinc-50" : "border-zinc-300"}`}
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors ${choice === c.value ? "border-[#97b851] bg-[#f4f8e9]" : "border-[#e1e2d9] hover:bg-[#f8f8f2]"}`}
           >
             <input type="radio" name="sources" value={c.value} checked={choice === c.value} onChange={() => setChoice(c.value)} className="mt-1.5 h-4 w-4" />
             <span>
               <span className="block font-semibold">{c.label}</span>
-              <span className="block text-base text-zinc-700">{c.hint}</span>
+              <span className="mt-1 block text-sm text-[#6d7067]">{c.hint}</span>
             </span>
           </label>
         ))}
@@ -55,11 +55,11 @@ export function HomeChooser() {
           data-testid="record"
           disabled={!support.supported}
           onClick={() => go(choice)}
-          className="rounded-lg bg-red-600 px-8 py-3 text-xl font-bold text-white hover:bg-red-700 disabled:opacity-40"
+          className="pill-button disabled:opacity-40"
         >
-          ● Record
+          Record
         </button>
-        <button type="button" data-testid="replay" onClick={() => go("replay")} className="font-semibold underline">
+        <button type="button" data-testid="replay" onClick={() => go("replay")} className="text-link">
           Try it with a sample recording
         </button>
       </div>

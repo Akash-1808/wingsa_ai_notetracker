@@ -6,6 +6,7 @@ import { formatClock } from "@/lib/notes/prompt";
 import { formatDate, formatDuration, highlightViews, lineIdSet } from "@/lib/notes/view";
 import { speakerColor } from "@/lib/speaker-color";
 import { CopyLinkButton } from "@/components/notes/CopyLinkButton";
+import { Brand } from "@/components/Brand";
 import type { MeetingRecord } from "@/types/shared";
 
 // Read-only notes. Server-rendered, no forms, complete without JavaScript. The id is the only access control.
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/n/[id]">): Promis
   const { id } = await params;
   const m = await load(id).catch(() => null);
   return {
-    title: m ? `${m.title} – Meeting Notes` : "Meeting Notes",
+    title: m ? `${m.title} – Venxa` : "Venxa",
     robots: { index: false, follow: false },
   };
 }
@@ -30,7 +31,7 @@ function TimeLink({ lineId, ms, known }: { lineId: string; ms: number; known: bo
   return (
     <a
       href={`#line-${lineId}`}
-      className="font-mono text-sm tabular-nums text-blue-800 underline"
+      className="font-mono text-sm tabular-nums text-[#587829] underline underline-offset-4"
       aria-label={`Jump to ${formatClock(ms)} in the transcript`}
     >
       {label}
@@ -51,14 +52,15 @@ export default async function NotesPage({ params }: PageProps<"/n/[id]">) {
   return (
     <>
       {pending && <meta httpEquiv="refresh" content="2" />}
-      <main className="mx-auto w-full max-w-3xl px-4 py-6 text-lg leading-relaxed text-zinc-950">
-        <header className="mb-6 border-b border-zinc-300 pb-4">
-          <h1 className="text-3xl font-bold tracking-tight">{meeting.title}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-zinc-700">
+      <main className="notes-document mx-auto w-full max-w-4xl px-5 pb-20 text-base leading-relaxed text-[#20211e]">
+        <div className="flex items-center justify-between border-b border-[#dedfd5] py-5"><Brand /><CopyLinkButton /></div>
+        <header className="mb-10 border-b border-[#dedfd5] py-10 sm:py-14">
+          <p className="eyebrow mb-4 text-[#83877b]">Meeting notes</p>
+          <h1 className="serif text-5xl sm:text-6xl">{meeting.title}</h1>
+          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#6d7067]">
             <span>{formatDate(meeting.createdAt)}</span>
             <span>{formatDuration(meeting.durationMs)}</span>
             {Object.keys(speakers).length > 0 && <span>{Object.values(speakers).join(", ")}</span>}
-            <CopyLinkButton />
           </p>
         </header>
 
@@ -76,15 +78,15 @@ export default async function NotesPage({ params }: PageProps<"/n/[id]">) {
 
         {notes && (
           <>
-            <section aria-labelledby="summary" className="mb-8">
-              <h2 id="summary" className="mb-2 text-2xl font-bold">
+            <section aria-labelledby="summary" className="mb-10">
+              <h2 id="summary" className="mb-4 text-3xl">
                 Summary
               </h2>
-              <p>{notes.summary}</p>
+              <p className="max-w-3xl text-lg leading-8 text-[#4f534b]">{notes.summary}</p>
             </section>
 
-            <section aria-labelledby="decisions" className="mb-8">
-              <h2 id="decisions" className="mb-2 text-2xl font-bold">
+            <section aria-labelledby="decisions" className="mb-10 border-t border-[#dedfd5] pt-8">
+              <h2 id="decisions" className="mb-4 text-3xl">
                 Decisions
               </h2>
               {notes.decisions.length === 0 ? (
@@ -101,37 +103,31 @@ export default async function NotesPage({ params }: PageProps<"/n/[id]">) {
               )}
             </section>
 
-            <section aria-labelledby="actions" className="mb-8">
-              <h2 id="actions" className="mb-2 text-2xl font-bold">
+            <section aria-labelledby="actions" className="mb-10 border-t border-[#dedfd5] pt-8">
+              <h2 id="actions" className="mb-4 text-3xl">
                 Action items
               </h2>
               {notes.actionItems.length === 0 ? (
                 <p className="text-zinc-700">No action items were recorded.</p>
               ) : (
-                <ul className="flex flex-col gap-3">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead><tr className="border-b border-[#dedfd5] text-xs uppercase tracking-wider text-[#777a70]"><th className="py-3 pr-4">Task</th><th className="py-3 pr-4">Owner</th><th className="py-3 pr-4">Due date</th><th className="py-3">Reference</th></tr></thead>
+                  <tbody>
                   {notes.actionItems.map((a, i) => (
-                    <li key={i} className="rounded-lg border border-zinc-300 px-4 py-3">
-                      <p className="font-semibold">{a.task}</p>
-                      <p className="mt-1 flex flex-wrap items-baseline gap-x-4 text-base text-zinc-800">
-                        <span>
-                          <span className="text-zinc-600">Owner:</span> {a.owner ?? "Unassigned"}
-                        </span>
-                        <span>
-                          <span className="text-zinc-600">Due:</span> {a.due ?? "No date"}
-                        </span>
-                        <TimeLink lineId={a.lineId} ms={a.timestampMs} known={known.has(a.lineId)} />
-                      </p>
-                    </li>
+                    <tr key={i} className="border-b border-[#ecece4]"><td className="py-4 pr-4 font-semibold">{a.task}</td><td className="py-4 pr-4">{a.owner ?? "Unassigned"}</td><td className="py-4 pr-4">{a.due ?? "Not specified"}</td><td className="py-4"><TimeLink lineId={a.lineId} ms={a.timestampMs} known={known.has(a.lineId)} /></td></tr>
                   ))}
-                </ul>
+                  </tbody>
+                </table>
+                </div>
               )}
             </section>
           </>
         )}
 
         {highlights.length > 0 && (
-          <section aria-labelledby="highlights" className="mb-8">
-            <h2 id="highlights" className="mb-2 text-2xl font-bold">
+          <section aria-labelledby="highlights" className="mb-10 border-t border-[#dedfd5] pt-8">
+            <h2 id="highlights" className="mb-4 text-3xl">
               Highlights
             </h2>
             <ul className="flex flex-col gap-2">
@@ -150,8 +146,8 @@ export default async function NotesPage({ params }: PageProps<"/n/[id]">) {
           </section>
         )}
 
-        <section aria-labelledby="transcript">
-          <h2 id="transcript" className="mb-2 text-2xl font-bold">
+        <section aria-labelledby="transcript" className="border-t border-[#dedfd5] pt-8">
+          <h2 id="transcript" className="mb-4 text-3xl">
             Full transcript
           </h2>
           {transcript.length === 0 ? (
@@ -162,7 +158,7 @@ export default async function NotesPage({ params }: PageProps<"/n/[id]">) {
                 <li
                   key={l.id}
                   id={`line-${l.id}`}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 scroll-mt-4 target:bg-yellow-100 target:outline-2 target:outline-yellow-400"
+                  className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded px-2 py-3 scroll-mt-4 target:bg-[#eaf5cf] target:outline-2 target:outline-[#accf59] ${highlights.some((h) => h.lineId === l.id) ? "bg-[#f3f6e8]" : ""}`}
                 >
                   <span className="w-14 shrink-0 font-mono text-sm tabular-nums text-zinc-600">[{formatClock(l.startMs)}]</span>
                   <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-base font-semibold ${speakerColor(l.speakerKey)}`}>

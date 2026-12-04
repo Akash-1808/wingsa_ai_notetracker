@@ -15,8 +15,8 @@ export function HighlightButton({ count, onHighlight, disabled }: { count: numbe
         setFlash(true);
         setTimeout(() => setFlash(false), 600);
       }}
-      className={`rounded-lg border-2 px-5 py-3 text-lg font-bold transition-colors disabled:opacity-40 ${
-        flash ? "border-yellow-500 bg-yellow-300 text-zinc-950" : "border-yellow-500 bg-yellow-100 text-zinc-950 hover:bg-yellow-200"
+      className={`rounded-full border px-5 py-3 text-sm font-bold transition-colors disabled:opacity-40 ${
+        flash ? "border-[#b4d94c] bg-[#e6f4bd] text-zinc-950" : "border-[#d7d9cf] bg-white text-zinc-950 hover:bg-[#f1f5e6]"
       }`}
     >
       ★ Highlight{count > 0 ? ` (${count})` : ""}
