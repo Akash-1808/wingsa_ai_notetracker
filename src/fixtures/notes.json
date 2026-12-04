@@ -1,0 +1,69 @@
+{
+  "summary": "Asha and Ben reviewed launch readiness for the new reporting feature. The main risk is the export job timing out on very large accounts, so exports for large accounts will move to a background queue with an emailed download link. They agreed to roll out to internal accounts first, then to ten percent of accounts, behind a feature flag, with Dana added to on-call for launch week. Remaining work covers the pricing page mockup, the currency rates table, and a help article before customers see the feature.",
+  "decisions": [
+    {
+      "text": "Move large exports to a background queue with an emailed download link; small exports keep the instant path.",
+      "lineId": "fx-11",
+      "timestampMs": 70400
+    },
+    {
+      "text": "Roll out to internal accounts first (next Wednesday), then to ten percent of accounts the following Monday.",
+      "lineId": "fx-23",
+      "timestampMs": 154600
+    },
+    {
+      "text": "Add Dana from the platform team to the on-call rotation for launch week.",
+      "lineId": "fx-31",
+      "timestampMs": 207700
+    },
+    {
+      "text": "Cap the export queue at one export per account at a time.",
+      "lineId": "fx-41",
+      "timestampMs": 266500
+    }
+  ],
+  "actionItems": [
+    {
+      "task": "Build the background export queue and have it in staging",
+      "owner": "Ben",
+      "due": "Thursday",
+      "lineId": "fx-12",
+      "timestampMs": 78800
+    },
+    {
+      "task": "Get the discount label added to the pricing page mockup and send it to Ben",
+      "owner": "Asha",
+      "due": "Friday",
+      "lineId": "fx-15",
+      "timestampMs": 101400
+    },
+    {
+      "task": "Email Marcus to get the currency rates table",
+      "owner": "Ben",
+      "due": "end of day",
+      "lineId": "fx-19",
+      "timestampMs": 131000
+    },
+    {
+      "task": "Add the feature flag for the reporting launch",
+      "owner": "Ben",
+      "due": "this week",
+      "lineId": "fx-26",
+      "timestampMs": 175200
+    },
+    {
+      "task": "Ask Dana's manager about joining the launch-week on-call rotation",
+      "owner": "Asha",
+      "due": "today",
+      "lineId": "fx-31",
+      "timestampMs": 207700
+    },
+    {
+      "task": "Draft the technical parts of the help article and send them to Asha",
+      "owner": "Ben",
+      "due": "Tuesday",
+      "lineId": "fx-36",
+      "timestampMs": 238800
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "title": "Reporting feature launch planning",
+  "speakers": {
+    "0": "Asha",
+    "1": "Ben"
+  },
+  "lines": [
+    {
+      "startSec": 1,
+      "endSec": 7.2,
+      "speaker": 0,
+      "text": "Thanks for jumping on, Ben. This is the launch planning check-in for the new reporting feature."
+    },
+    {
+      "startSec": 7.8,
+      "endSec": 15.5,
+      "speaker": 1,
+      "text": "Happy to. I've got the staging build ready, so I can walk through where we are on the backend side."
+    },
+    {
+      "startSec": 16.6,
+      "endSec": 21.2,
+      "speaker": 0,
+      "text": "Great, go ahead. Start with anything that could block the launch date."
+    },
+    {
+      "startSec": 22.8,
+      "endSec": 29.7,
+      "speaker": 1,
+      "text": "The biggest risk is the export job. It times out on accounts with more than fifty thousand rows."
+    },
+    {
+      "startSec": 30.3,
+      "endSec": 33,
+      "speaker": 0,
+      "text": "How many customers are actually that big?"
+    },
+    {
+      "startSec": 34.1,
+      "endSec": 41.8,
+      "speaker": 1,
+      "text": "Roughly twelve percent of paying accounts, but they are the loudest ones, so I'd rather not ship without a fix."
+    },
+    {
+      "startSec": 43.4,
+      "endSec": 48.4,
+      "speaker": 0,
+      "text": "Agreed. What would the fix look like, and how long does it take?"
+    },
+    {
+      "startSec": 49,
+      "endSec": 55.9,
+      "speaker": 1,
+      "text": "We move the export to a background queue and email a download link. About three days of work."
+    },
+    {
+      "startSec": 57,
+      "endSec": 62,
+      "speaker": 0,
+      "text": "That works for me. Does the queue change anything for the free tier?"
+    },
+    {
+      "startSec": 63.6,
+      "endSec": 69.8,
+      "speaker": 1,
+      "text": "No, free accounts are capped at five thousand rows, so they stay on the fast path."
+    },
+    {
+      "startSec": 70.4,
+      "endSec": 77.7,
+      "speaker": 0,
+      "text": "Good. So let's go with the background queue for large exports and keep the instant path for small ones."
+    },
+    {
+      "startSec": 78.8,
+      "endSec": 84.6,
+      "speaker": 1,
+      "text": "Sounds good. I'll start on the queue tomorrow and have it in staging by Thursday."
+    },
+    {
+      "startSec": 86.2,
+      "endSec": 93.5,
+      "speaker": 0,
+      "text": "Perfect. Next topic, the pricing page. Design shared the new layout yesterday, did you get a chance to look?"
+    },
+    {
+      "startSec": 94.1,
+      "endSec": 100.3,
+      "speaker": 1,
+      "text": "I did. The comparison table is fine, but the annual toggle is missing the discount label."
+    },
+    {
+      "startSec": 101.4,
+      "endSec": 107.9,
+      "speaker": 0,
+      "text": "Right, I'll ask Priya to add the discount label and send you an updated mockup by Friday."
+    },
+    {
+      "startSec": 109.5,
+      "endSec": 115.3,
+      "speaker": 1,
+      "text": "Thanks. Also, are we still planning to show prices in euros for the European accounts?"
+    },
+    {
+      "startSec": 115.9,
+      "endSec": 122.1,
+      "speaker": 0,
+      "text": "Yes, we decided last week to show local currency, but only euros and pounds for now."
+    },
+    {
+      "startSec": 123.2,
+      "endSec": 129.4,
+      "speaker": 1,
+      "text": "Okay, then I need the currency list from finance so I can wire up the conversion."
+    },
+    {
+      "startSec": 131,
+      "endSec": 136.4,
+      "speaker": 0,
+      "text": "Can you email Marcus and ask for the rates table by end of day?"
+    },
+    {
+      "startSec": 137,
+      "endSec": 140.1,
+      "speaker": 1,
+      "text": "Sure, I'll do that right after this call."
+    },
+    {
+      "startSec": 141.2,
+      "endSec": 146.6,
+      "speaker": 0,
+      "text": "Now the rollout plan. I'm thinking we release to ten percent of accounts first."
+    },
+    {
+      "startSec": 148.2,
+      "endSec": 154,
+      "speaker": 1,
+      "text": "I'd suggest starting with internal accounts and a handful of friendly customers, then ten percent."
+    },
+    {
+      "startSec": 154.6,
+      "endSec": 160.4,
+      "speaker": 0,
+      "text": "That's safer. Let's go with internal first next Wednesday, then ten percent the following Monday."
+    },
+    {
+      "startSec": 161.5,
+      "endSec": 168.8,
+      "speaker": 1,
+      "text": "Fine by me. We also need a feature flag so we can turn it off quickly if something breaks."
+    },
+    {
+      "startSec": 170.4,
+      "endSec": 174.6,
+      "speaker": 0,
+      "text": "Yes, that's a must. Is the flag already in the code?"
+    },
+    {
+      "startSec": 175.2,
+      "endSec": 179.8,
+      "speaker": 1,
+      "text": "Not yet. I will add it this week, it's a small change."
+    },
+    {
+      "startSec": 180.9,
+      "endSec": 185.5,
+      "speaker": 0,
+      "text": "Okay. Let's talk about monitoring. What do we track during the rollout?"
+    },
+    {
+      "startSec": 187.1,
+      "endSec": 194,
+      "speaker": 1,
+      "text": "Export failure rate, queue depth, and average time to deliver the file. I'll put them on one dashboard."
+    },
+    {
+      "startSec": 194.6,
+      "endSec": 198.1,
+      "speaker": 0,
+      "text": "Nice. Who gets paged if the failure rate spikes?"
+    },
+    {
+      "startSec": 199.2,
+      "endSec": 206.1,
+      "speaker": 1,
+      "text": "Right now only me, which isn't great. Maybe we add Dana from the platform team as a backup."
+    },
+    {
+      "startSec": 207.7,
+      "endSec": 214.6,
+      "speaker": 0,
+      "text": "Agreed, we'll add Dana to the on-call rotation for the launch week. I will ask her manager today."
+    },
+    {
+      "startSec": 215.2,
+      "endSec": 217.5,
+      "speaker": 1,
+      "text": "Thanks, that takes some pressure off."
+    },
+    {
+      "startSec": 218.6,
+      "endSec": 225.5,
+      "speaker": 0,
+      "text": "On the support side, I want a short help article ready before the first customers see the feature."
+    },
+    {
+      "startSec": 227.1,
+      "endSec": 229.8,
+      "speaker": 1,
+      "text": "Do you want me to draft it?"
+    },
+    {
+      "startSec": 230.4,
+      "endSec": 237.7,
+      "speaker": 0,
+      "text": "Draft the technical parts, and I'll write the intro and screenshots. Can you send me the draft by Tuesday?"
+    },
+    {
+      "startSec": 238.8,
+      "endSec": 240.6,
+      "speaker": 1,
+      "text": "Will do, by Tuesday."
+    },
+    {
+      "startSec": 242.2,
+      "endSec": 247.6,
+      "speaker": 0,
+      "text": "Last thing, the launch announcement. Marketing wants a blog post and a short email."
+    },
+    {
+      "startSec": 248.2,
+      "endSec": 253.6,
+      "speaker": 1,
+      "text": "I can review the technical claims in the blog post so nothing gets overpromised."
+    },
+    {
+      "startSec": 254.7,
+      "endSec": 258.9,
+      "speaker": 0,
+      "text": "Good idea. I'll send you the draft once Priya finishes it."
+    },
+    {
+      "startSec": 260.5,
+      "endSec": 265.9,
+      "speaker": 1,
+      "text": "One more risk. If the queue backs up, emails could be delayed for hours."
+    },
+    {
+      "startSec": 266.5,
+      "endSec": 272.3,
+      "speaker": 0,
+      "text": "Let's cap the queue at one export per account at a time. Is that easy?"
+    },
+    {
+      "startSec": 273.4,
+      "endSec": 278.4,
+      "speaker": 1,
+      "text": "Yes, that's a one line change. I'll include it with the queue work."
+    },
+    {
+      "startSec": 280,
+      "endSec": 288.8,
+      "speaker": 0,
+      "text": "Great. So to recap, we go with the background queue for big exports, internal rollout first, then ten percent, and Dana joins on-call."
+    },
+    {
+      "startSec": 289.4,
+      "endSec": 295.2,
+      "speaker": 1,
+      "text": "And I'm sending Marcus the currency request today, and the help article draft by Tuesday."
+    },
+    {
+      "startSec": 296.3,
+      "endSec": 302.1,
+      "speaker": 0,
+      "text": "Exactly. Thanks Ben, this was really useful. Let's meet again on Thursday to check staging."
+    },
+    {
+      "startSec": 303.7,
+      "endSec": 305.5,
+      "speaker": 1,
+      "text": "Sounds good, talk Thursday."
+    }
+  ]
+}

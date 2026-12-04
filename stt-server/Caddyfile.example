@@ -1,0 +1,10 @@
+# TLS in front of the STT server, so browsers on https:// pages can open wss://.
+# Replace stt.example.com with a hostname that points at this machine; Caddy gets a certificate automatically.
+# Caddy proxies WebSockets with no extra configuration.
+#
+#   caddy run --config Caddyfile.example
+#
+# Then set WHISPER_WS_URL=wss://stt.example.com/ws in the Next.js app and ALLOWED_ORIGINS=<your app origin> here.
+stt.example.com {
+	reverse_proxy 127.0.0.1:8765
+}

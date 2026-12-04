@@ -1,0 +1,10 @@
+[project]
+name = "venxa-stt-server"
+version = "0.1.0"
+description = "Self-hosted Whisper streaming STT service for the Venxa note tracker"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

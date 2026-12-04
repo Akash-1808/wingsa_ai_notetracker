@@ -1,0 +1,5 @@
+# Core: enough for the unit tests and ENGINE=scripted. No model download, no GPU.
+fastapi>=0.165
+uvicorn[standard]>=0.55
+numpy>=2.5
+pydantic>=2

@@ -1,0 +1,7 @@
+{
+  "secret": "test-secret-0123456789-0123456789-ab",
+  "sid": "sess-123",
+  "src": "mic",
+  "exp": 1893456000,
+  "token": "eyJzaWQiOiJzZXNzLTEyMyIsInNyYyI6Im1pYyIsImV4cCI6MTg5MzQ1NjAwMH0.ZCAFUSQseCHtYeCsfiahzQiiOtaKRn2XKodUkarkvnM"
+}
