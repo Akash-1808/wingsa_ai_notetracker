@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRecordingSession } from "@/hooks/useRecordingSession";
-import { checkBrowserSupport } from "@/lib/browser-support";
+import { useBrowserSupport } from "@/hooks/useBrowserSupport";
 import type { AudioSource } from "@/types/shared";
 import { StatusBanner } from "@/components/StatusBanner";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -34,7 +34,7 @@ export function RecordView({ sources, debug }: { sources: AudioSource[] | "repla
     void api.start({ sources, language: null });
   };
 
-  const support = checkBrowserSupport({ needsTab: sources !== "replay" && sources.includes("tab") });
+  const support = useBrowserSupport(sources !== "replay" && sources.includes("tab"));
   const unsupported = sources !== "replay" && !support.supported;
   const working = state === "finishing" || state === "saving" || state === "summarizing";
   const finished = state === "done" || (snapshot.link !== null && snapshot.retryStage !== null);

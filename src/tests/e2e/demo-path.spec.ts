@@ -4,6 +4,10 @@ import { expectNoInputs, finalRows, openAsStranger, rowsSettledInPlace, stopAndG
 // The whole product in one run, with the mock recognizer at 10x speed (`?mockFast=1`).
 test("record, rename, highlight, stop, and a stranger opens the notes", async ({ page, browser }) => {
   await watchInterimRows(page);
+  // No uncaught errors and no React (hydration) errors on any page of the flow.
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(String(e)));
+  page.on("console", (m) => m.type() === "error" && /react|hydrat/i.test(m.text()) && problems.push(m.text()));
 
   await page.goto("/?mockFast=1");
   await page.getByTestId("record").click(); // Microphone is the default choice
@@ -59,4 +63,6 @@ test("record, rename, highlight, stop, and a stranger opens the notes", async ({
 
   await expectNoInputs(notes);
   await stranger.close();
+
+  expect(problems).toEqual([]);
 });

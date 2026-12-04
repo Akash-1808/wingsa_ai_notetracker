@@ -199,12 +199,12 @@ describe("WhisperProvider finish and close", () => {
     expect(s.statuses.at(-1)).toBe("closed");
   });
 
-  it("finish gives up after 3 s without `finished`", async () => {
+  it("finish gives up after 10 s without `finished`", async () => {
     const s = setup();
     await openReady(s);
     let resolved = false;
     const done = s.p.finish().then(() => (resolved = true));
-    await vi.advanceTimersByTimeAsync(2900);
+    await vi.advanceTimersByTimeAsync(9900);
     expect(resolved).toBe(false);
     await vi.advanceTimersByTimeAsync(200);
     await done;

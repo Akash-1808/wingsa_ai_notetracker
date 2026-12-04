@@ -34,7 +34,7 @@ export interface WhisperDeps {
   socketFactory?: (url: string) => SocketLike;
   /** Wait this long for `ready` before giving up (STT_UNAVAILABLE). */
   readyTimeoutMs?: number;
-  /** Wait this long for `finished` after `finish`. */
+  /** Wait this long for `finished` after `finish`. A server that is behind decodes its queued audio first (default 10 s). */
   finishTimeoutMs?: number;
   /** Keep-alive when no audio has been sent for this long. */
   pingEveryMs?: number;
@@ -65,7 +65,7 @@ export class WhisperProvider implements SttProvider {
     this.deps = {
       socketFactory: deps.socketFactory ?? ((url) => new WebSocket(url) as unknown as SocketLike),
       readyTimeoutMs: deps.readyTimeoutMs ?? 5000,
-      finishTimeoutMs: deps.finishTimeoutMs ?? 3000,
+      finishTimeoutMs: deps.finishTimeoutMs ?? 10_000,
       pingEveryMs: deps.pingEveryMs ?? 10_000,
     };
   }

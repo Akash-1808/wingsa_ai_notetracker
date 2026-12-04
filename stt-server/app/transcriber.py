@@ -31,6 +31,9 @@ class FasterWhisperTranscriber:
     """faster-whisper (CTranslate2). One shared instance: model calls are serialised by the engine's lock."""
 
     def __init__(self, settings: Settings) -> None:
+        from .cuda import add_cuda_dll_dirs
+
+        add_cuda_dll_dirs()  # before the import: CTranslate2 resolves the CUDA DLLs when it loads
         from faster_whisper import WhisperModel  # lazy: heavy import, not installed for tests
 
         self._model = WhisperModel(

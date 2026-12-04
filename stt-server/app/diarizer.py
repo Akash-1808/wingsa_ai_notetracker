@@ -30,9 +30,18 @@ class Embedder(Protocol):
         ...
 
 
+SAMPLE_RATE = 16000
+# A voice embedding needs a few seconds, not the whole segment. ECAPA on a CPU takes ~0.5 s per second of audio, so a
+# 12 s segment held up every other result for ~6 s; the middle 4 s gives the same answer in ~0.3 s.
+MAX_EMBED_SEC = 4.0
+
+
 class OnlineDiarizer:
-    def __init__(self, embedder: Embedder, threshold: float = 0.45, max_speakers: int = 4) -> None:
+    def __init__(
+        self, embedder: Embedder, threshold: float = 0.45, max_speakers: int = 4, max_embed_sec: float = MAX_EMBED_SEC
+    ) -> None:
         self._embedder = embedder
+        self._max_embed = int(max_embed_sec * SAMPLE_RATE)
         self._threshold = threshold
         self._max = max_speakers
         self._sums: list[np.ndarray] = []
@@ -51,6 +60,9 @@ class OnlineDiarizer:
         if short and self.last_speaker is not None:
             return self.last_speaker
 
+        if len(audio) > self._max_embed:  # the middle: segment starts and ends are breaths and trailing words
+            start = (len(audio) - self._max_embed) // 2
+            audio = audio[start : start + self._max_embed]
         v = _unit(self._embedder.embed(audio))
         if not self._centroids:
             return self._new(v)
@@ -90,6 +102,7 @@ class EcapaEmbedder:
     def __init__(self, cache_dir: Path, device: str = "auto") -> None:
         import torch  # lazy
         from speechbrain.inference.speaker import EncoderClassifier  # [verify] import path for the installed version
+        from speechbrain.utils.fetching import LocalStrategy
 
         self._torch = torch
         dev = "cuda" if device in ("auto", "cuda") and torch.cuda.is_available() else "cpu"
@@ -97,6 +110,8 @@ class EcapaEmbedder:
             source="speechbrain/spkrec-ecapa-voxceleb",
             savedir=str(cache_dir / "ecapa"),
             run_opts={"device": dev},
+            # Copy, don't symlink: creating symlinks needs a special privilege on Windows (WinError 1314).
+            local_strategy=LocalStrategy.COPY,
         )
         self.device = dev
 

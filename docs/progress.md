@@ -6,7 +6,7 @@
 
 | Field | Value |
 |---|---|
-| Current milestone | M9 done; next is M10 (real Whisper, hosting, demo kit: needs GPU, keys, hardware) |
+| Current milestone | M9 done; M10 in progress: CPU Whisper part done, GPU, deploy, tuning and manual checks remain |
 | Last updated | 2026-12-04 |
 | STT | Self-hosted Whisper (`stt-server/`); mock in the browser until M4 |
 | Mode | mock (STT_PROVIDER=mock, LLM_PROVIDER=mock, STORAGE=file; stt-server ENGINE=scripted for tests) |
@@ -144,15 +144,16 @@ Probe results (2026-12-04, headless Chromium, fake mic playing `meeting.wav`):
 - [ ] Not done here: `npm run smoke:llm` against the real API (no key); tab capture and a real microphone (manual, M10)
 
 ### M10. Real Whisper, hosting, demo kit [6 M10] (needs GPU, keys, hardware)
-- [ ] CPU dev: ML deps installed, weights prefetched, `smoke_stream.py` prints lines and timings
-- [ ] Browser against the CPU server works end to end
-- [ ] GPU host: `Dockerfile.gpu` built, Caddy `wss://`, `/health` shows `cuda` + `large-v3-turbo`
-- [ ] Lag on GPU: two people, 2 min, first-interim median < 2 s
+- [x] CPU dev: ML deps installed (Python 3.13 works), weights prefetched (`small.en`, Silero, ECAPA; 549 MB in `stt-server/models`), `smoke_stream.py` on the 18.6 s test video: 3 finals, interim lag p50 2.25 s, RTF 1.20 (slightly slower than real time on this CPU), one speaker detected
+- [x] Browser against the CPU server works end to end (`scripts/probe-whisper.mjs`: headless Chromium, fake mic playing the test video, real Whisper over the WebSocket): transcript, `?debug=1` first-words lag median 2.06-2.12 s / p95 2.2-2.3 s (CPU; the 2 s target is for the GPU), Stop to link 3.4 s with the mock LLM
+- [x] Local GPU (RTX 3050 6 GB laptop, driver CUDA 12.2): CTranslate2 on CUDA with `nvidia-cublas-cu12` + `nvidia-cudnn-cu12`; `/health` shows `cuda` + `large-v3-turbo` (float16, fits in 6 GB; decode 0.9 s per 18.6 s of audio, `small.en` 0.4 s)
+- [ ] GPU host: `Dockerfile.gpu` built, Caddy `wss://`, `/health` shows `cuda` + `large-v3-turbo` (still unbuilt; the local GPU run does not cover the Docker image)
+- [ ] Lag on GPU: two people, 2 min, first-interim median < 2 s. Partial: the 18.6 s test video, one voice, replay in the UI on the local GPU: first-words median 1.07-1.28 s, p95 1.4 s, finals about 2.4 s behind, Stop to notes 1.5 s (mock LLM). Still to do with two live voices over 2 minutes
 - [ ] Diarization tuned with the two demo voices (`SPK_THRESHOLD` = ____ )
 - [ ] Mic + Tab with headphones: "You" / "Remote"; unticked tab audio → clear error; same in Edge
 - [ ] Next app deployed (whisper, anthropic, postgres); `npm run smoke:llm`; `/api/health` OK
 - [ ] Stop-to-notes < 10 s for the 5-minute fixture with the real LLM
-- [ ] Provided sample audio in place; replay with real Whisper
+- [x] Provided sample audio in place; replay with real Whisper (test video, 3 finals in the UI, notes link produced). In the in-app browser the first-words lag read median 7.1 s because the pane and Whisper share one CPU (headless Chromium: 2.1 s); a real-browser run on the stage laptop is still to do
 - [ ] Backup notes link generated on the deployed app
 - [ ] Stage-laptop CPU `stt-server` backup tested once
 - [ ] Rehearsal script; two timed rehearsals on the stage laptop; screen recording saved
@@ -294,10 +295,16 @@ Record any change to `types/shared.ts` or the WebSocket protocol, any deviation 
 | 2026-12-04 | M8 action items render as cards (task, owner, due, time link), not a `<table>` | Plan said table; cards stay readable at 375 px without horizontal scroll |
 | 2026-12-04 | M8 a note whose `lineId` is not in the transcript renders its time as plain text; a highlight links to the last line starting at or before its timestamp | No dead links; highlights have no line id of their own |
 | 2026-12-04 | `npm run typecheck` is now `next typegen && tsc --noEmit`; `speakerColor` moved to `lib/speaker-color.ts` | `PageProps<"/n/[id]">` types only exist after typegen, so a fresh checkout would fail; the server page cannot import from a client component |
-
 | 2026-12-04 | M9 `run-stt-fake.mjs` runs the scripted server with `DIARIZE_BACKEND=fake` and takes the secret from the environment, else `src/.env.local` | `off` disables speaker ids in the scripted engine; the e2e stack and local `stt:fake` share one script |
 | 2026-12-04 | M9 e2e: three servers (app :3000 mock, app :3001 whisper, stt-server :8766) via Playwright `webServer`; the whisper spec runs in real time (~17 s) | The scripted server follows the audio clock; the mock path uses `?mockFast=1` (10x) |
 | 2026-12-04 | M9 `smoke:llm` runs under `tsx --conditions=react-server` | `server-only` throws outside Next unless that condition is set |
+| 2026-12-04 | M10 ECAPA loads with `local_strategy=COPY` | SpeechBrain symlinks the Hugging Face cache by default; Windows without the symlink privilege fails with WinError 1314 |
+| 2026-12-04 | M10 browser-support decision moved out of render (`hooks/useBrowserSupport.ts`, `useSyncExternalStore` with a "supported" server snapshot) | Found by the real-Whisper browser probe: React error #418 (hydration mismatch) on `/` and `/record`, because the server has no `navigator`. The demo-path e2e now fails on any page error or React console error (not run against the old code, only against the fix) |
+| 2026-12-04 | M10 the user's test video (18.6 s of speech) is now `public/sample/meeting.wav`; the old placeholder tone is kept as `meeting-placeholder.wav` (`npm run sample` regenerates it) | The user asked to see the video run in the UI; Replay now plays real speech |
+| 2026-12-04 | M10 GPU on Windows: `app/cuda.py` adds `site-packages/nvidia/*/bin` to the DLL search path before faster-whisper loads; `nvidia-cublas-cu12` and `nvidia-cudnn-cu12` listed in `requirements-ml.txt` for Windows only | CTranslate2 loads `cublas64_12.dll` / `cudnn64_9.dll` by name; pip puts them where Windows does not look. Linux GPU hosts get them from the CUDA base image |
+| 2026-12-04 | M10 diarizer embeds at most the middle 4 s of a segment (`MAX_EMBED_SEC`) | Profiling the GPU run: finals lagged ~7 s because ECAPA on this CPU takes 5.7 s for a 12 s segment and blocks the model lock; 4 s takes 0.3 s. Finals now lag ~2.4 s. Cost: similarity between same-voice segments drops a little (one voice: 0.58 full vs 0.41 cropped), so the threshold matters more |
+| 2026-12-04 | M10 demo run uses `SPK_THRESHOLD=0.35` (env only, code default stays 0.45) | On the one-voice test video the speaker model gave 0.41-0.65 between segments, so 0.45 split one voice into two. 0.35 is untuned for two different voices: tune with the two demo voices (M10.5) |
+| 2026-12-04 | M10 Stop waits up to 10 s for the server's `finished` (was 3 s in `WhisperProvider`, 4 s in the recorder) | Found in the UI run: on a CPU slower than real time the server still has queued audio at Stop, answers `finish` only after decoding it, and the 3 s limit cut off the last phrase. A fast server answers at once, so the longer limit costs nothing there. Verified by a frame timeline (`finished` now arrives with the last final) |
 
 ## Issues / bugs
 
@@ -309,6 +316,7 @@ Record any change to `types/shared.ts` or the WebSocket protocol, any deviation 
 
 | Date | Milestone | What was done | Verify result |
 |---|---|---|---|
+| 2026-12-04 | M10 (CPU part) | `requirements-ml.txt` installed, weights prefetched, real Whisper server run on CPU, `scripts/probe-whisper.mjs`, `hooks/useBrowserSupport.ts`, ECAPA load fix | smoke_stream and browser probe pass (see M10 checkboxes); e2e 8/8, lint + typecheck clean, pytest 83 |
 | 2026-12-04 | M9 | `playwright.config.ts` (3 servers), `tests/e2e/` (helpers + 5 specs, 8 tests), `scripts/run-stt-fake.mjs`, `scripts/smoke-llm.mjs`, both READMEs | lint, typecheck, vitest 290, e2e 8/8, build OK, pytest 83; no secret in `.next/static` |
 | 2026-12-04 | M8 | `app/n/[id]/page.tsx`, `not-found.tsx`, `components/notes/CopyLinkButton.tsx`, `lib/notes/view.ts`, `lib/speaker-color.ts`, `scripts/make-backup-notes.mjs` | vitest 290 passed (5 new), lint + typecheck + build clean; curl + Browser pane checks on desktop and 375 px |
 | 2026-12-04 | M7 | `lib/session/recorder.ts`, `hooks/useRecordingSession.ts`, components (SpeakerName, TranscriptLineRow, TranscriptView, StatusBanner, ErrorBanner, LagBadge, NotesLinkCard, HighlightButton, ResumeDialog, RecordControls), `app/page.tsx`, `app/HomeChooser.tsx`, `app/record/` | vitest 285 passed (27 new), lint + typecheck clean, build OK, manual run in Browser pane with mock STT: record, rename, highlight, stop, link, resume |

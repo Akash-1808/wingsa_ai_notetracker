@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { checkBrowserSupport } from "@/lib/browser-support";
+import { useBrowserSupport } from "@/hooks/useBrowserSupport";
 
 const CHOICES = [
   { value: "mic", label: "Microphone", hint: "You in the room, or on a call through headphones" },
@@ -14,7 +14,7 @@ export function HomeChooser() {
   const router = useRouter();
   const params = useSearchParams();
   const [choice, setChoice] = useState<string>("mic");
-  const [support] = useState(() => checkBrowserSupport({ needsTab: false }));
+  const support = useBrowserSupport(false);
 
   const go = (sources: string) => {
     const q = new URLSearchParams({ sources });
